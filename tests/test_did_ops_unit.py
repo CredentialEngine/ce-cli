@@ -18,9 +18,11 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
+from ce.iir import did_ops
 from ce.iir.api.iir_client.types import UNSET
 from ce.iir.did_ops import (
     IIR_TASK,
+    SUPPORTED_ALGORITHMS,
     _client,
     _did_web_to_url,
     _extract_ed25519_pub_from_did_key,
@@ -40,6 +42,7 @@ from ce.iir.did_ops import (
     extract_user_id_from_token,
     merge_autofill,
     sign_proof_jwt,
+    validate_algorithm,
     validate_ctid,
     validate_date,
     validate_date_range,
@@ -57,6 +60,44 @@ CHALLENGE_UUID = "11111111-2222-3333-4444-555555555555"
 
 ED25519_DID_KEY = "did:key:z6MkhaXgBZDvf7gKKWXjGmgkbQXyrXYY4uZmTaTzPhRgg9Wm"
 ED25519_KID = f"{ED25519_DID_KEY}#{ED25519_DID_KEY[len('did:key:') :]}"
+
+
+def _uvarint(value: int) -> bytes:
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def _did_key_for(codec: int, key_bytes: bytes) -> str:
+    import base58
+
+    return "did:key:z" + base58.b58encode(_uvarint(codec) + key_bytes).decode()
+
+
+@pytest.fixture(scope="session")
+def rsa_did_key():
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    public_key = rsa.generate_private_key(
+        public_exponent=65537, key_size=2048
+    ).public_key()
+    der = public_key.public_bytes(
+        encoding=serialization.Encoding.DER,
+        format=serialization.PublicFormat.PKCS1,
+    )
+    return _did_key_for(0x1205, der)
+
+
+@pytest.fixture
+def rsa_did_key_enabled(monkeypatch):
+    monkeypatch.setattr("ce.iir.did_ops.RSA_DID_KEY_ENABLED", True)
 
 
 def _fake_response(status_code: int, parsed=None) -> SimpleNamespace:
@@ -259,30 +300,110 @@ class TestClassifyDid:
         assert "empty" in err.lower()
 
 
-class TestValidateDidKeyPrefix:
-    def test_ed25519_prefix_matches_algorithm(self):
-        ok, _ = validate_did_key_prefix("did:key:z6MkhaXgBZ", "Ed25519")
-        assert ok
+class TestValidateAlgorithm:
+    def test_supported_algorithms_are_ed25519_and_rs256(self):
+        assert SUPPORTED_ALGORITHMS == {"Ed25519", "RS256"}
 
-    def test_prefix_algorithm_mismatch_fails(self):
-        ok, err = validate_did_key_prefix("did:key:z6MkhaXgBZ", "P-256")
-        assert not ok
-        assert "mismatch" in err
-
-    def test_unsupported_algorithm_fails(self):
-        ok, err = validate_did_key_prefix("did:key:z6MkhaXgBZ", "RSA")
-        assert not ok
-        assert "unsupported" in err
+    @pytest.mark.parametrize("algorithm", ["Ed25519", "RS256"])
+    def test_supported_algorithm_passes(self, algorithm):
+        ok, err = validate_algorithm(algorithm)
+        assert ok and err == ""
 
     def test_missing_algorithm_fails(self):
-        ok, err = validate_did_key_prefix("did:key:z6MkhaXgBZ", "")
+        ok, err = validate_algorithm("")
+        assert not ok
+        assert "required" in err
+        assert "Ed25519, RS256" in err
+
+    @pytest.mark.parametrize(
+        "algorithm",
+        ["RSA", "rs256", "ed25519", "P-256", "secp256k1", "X25519", "HS256"],
+    )
+    def test_unsupported_algorithm_fails(self, algorithm):
+        ok, err = validate_algorithm(algorithm)
+        assert not ok
+        assert "unsupported" in err
+        assert f"'{algorithm}'" in err
+
+
+class TestValidateDidKeyPrefix:
+    def test_ed25519_did_key_matches_ed25519(self):
+        ok, err = validate_did_key_prefix(ED25519_DID_KEY, "Ed25519")
+        assert ok and err == ""
+
+    def test_ed25519_did_key_with_fragment_matches(self):
+        ok, err = validate_did_key_prefix(ED25519_KID, "Ed25519")
+        assert ok and err == ""
+
+    def test_rsa_did_key_is_hidden_by_default(self):
+        assert did_ops.RSA_DID_KEY_ENABLED is False
+
+    @pytest.mark.parametrize("algorithm", ["RS256", "Ed25519"])
+    def test_rsa_did_key_is_rejected_while_hidden(self, rsa_did_key, algorithm):
+        ok, err = validate_did_key_prefix(rsa_did_key, algorithm)
+        assert not ok
+        assert (
+            err
+            == "RS256 is supported for did:web only for now. RSA did:key is not supported yet."
+        )
+
+    @pytest.mark.usefixtures("rsa_did_key_enabled")
+    def test_rsa_did_key_matches_rs256(self, rsa_did_key):
+        assert rsa_did_key.startswith("did:key:z4MX")
+        ok, err = validate_did_key_prefix(rsa_did_key, "RS256")
+        assert ok and err == ""
+
+    def test_ed25519_did_key_declared_rs256_is_mismatch(self):
+        ok, err = validate_did_key_prefix(ED25519_DID_KEY, "RS256")
+        assert not ok
+        assert "mismatch" in err
+        assert "Ed25519 key" in err
+
+    @pytest.mark.usefixtures("rsa_did_key_enabled")
+    def test_rsa_did_key_declared_ed25519_is_mismatch(self, rsa_did_key):
+        ok, err = validate_did_key_prefix(rsa_did_key, "Ed25519")
+        assert not ok
+        assert "mismatch" in err
+        assert "RSA key (use RS256)" in err
+
+    def test_unsupported_algorithm_fails(self):
+        ok, err = validate_did_key_prefix(ED25519_DID_KEY, "RSA")
+        assert not ok
+        assert "unsupported algorithm" in err
+
+    def test_missing_algorithm_fails(self):
+        ok, err = validate_did_key_prefix(ED25519_DID_KEY, "")
         assert not ok
         assert "required" in err
 
-    def test_unrecognised_key_prefix_fails(self):
-        ok, err = validate_did_key_prefix("did:key:zXXXunknown", "Ed25519")
+    @pytest.mark.parametrize(
+        "codec,size,name",
+        [
+            (0x1200, 33, "P-256"),
+            (0xE7, 33, "secp256k1"),
+            (0xEC, 32, "X25519"),
+        ],
+    )
+    def test_unsupported_key_type_fails(self, codec, size, name):
+        did = _did_key_for(codec, b"\x02" * size)
+        ok, err = validate_did_key_prefix(did, "Ed25519")
+        assert not ok, name
+        assert f"multicodec 0x{codec:X}" in err
+
+    def test_invalid_base58_fails(self):
+        ok, err = validate_did_key_prefix("did:key:z0OIl", "Ed25519")
         assert not ok
-        assert "unrecognised" in err
+        assert "invalid did:key encoding" in err
+
+    def test_missing_multibase_prefix_fails(self):
+        ok, err = validate_did_key_prefix("did:key:6MkhaXgBZ", "Ed25519")
+        assert not ok
+        assert "invalid did:key encoding" in err
+
+    def test_empty_key_material_fails(self):
+        ok, err = validate_did_key_prefix("did:key:", "Ed25519")
+        assert not ok
+        assert "no key material" in err
 
 
 class TestValidateVerificationMethod:
@@ -607,7 +728,41 @@ class TestCallValidateDid:
                 "did:key:zXXXunknown", "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
             )
         assert not ok and vm_ids == []
-        assert "unrecognised" in err.lower()
+        assert "unsupported did:key key type" in err
+        mock_sync.assert_not_called()
+
+    def test_rsa_did_key_short_circuits_while_hidden(self, rsa_did_key):
+        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+            ok, vm_ids, _, err = call_validate_did(
+                rsa_did_key, "RS256", ACCESS_TOKEN, PUBLISHER_BASE, False
+            )
+        assert not ok and vm_ids == []
+        assert (
+            err
+            == "RS256 is supported for did:web only for now. RSA did:key is not supported yet."
+        )
+        mock_sync.assert_not_called()
+
+    @pytest.mark.usefixtures("rsa_did_key_enabled")
+    def test_rsa_did_key_passes_rs256_to_api(self, rsa_did_key):
+        body = _ParsedObj(VerificationMethodIds=[rsa_did_key])
+        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+            mock_sync.return_value = _fake_response(200, body)
+            ok, vm_ids, _, err = call_validate_did(
+                rsa_did_key, "RS256", ACCESS_TOKEN, PUBLISHER_BASE, False
+            )
+        assert ok and err == ""
+        assert vm_ids == [rsa_did_key]
+        assert mock_sync.call_args.kwargs["alg"] == "RS256"
+
+    @pytest.mark.usefixtures("rsa_did_key_enabled")
+    def test_rsa_did_key_declared_ed25519_short_circuits(self, rsa_did_key):
+        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+            ok, vm_ids, _, err = call_validate_did(
+                rsa_did_key, "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
+            )
+        assert not ok and vm_ids == []
+        assert "mismatch" in err
         mock_sync.assert_not_called()
 
     def test_missing_vm_ids_returns_empty_list_not_none(self):

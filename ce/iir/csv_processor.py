@@ -4,12 +4,15 @@ Two phases, mirroring the CLI commands:
 
   ce iir challenge bulk-sign
       - CTID format validation
+      - Algorithm check (Ed25519 or RS256, required on every row)
       - Membership check
       - Registry lookup
       - DID classification + validation
       - Verification method check
       - Challenge creation
-      - JWT signing + local verification
+      - JWT signing + local verification, by Algorithm:
+          Ed25519 -> ce.implementations.iir_challenge_sign_ed25519
+          RS256   -> ce.implementations.iir_challenge_sign_rs256
       - writes Output CSV and Errors CSV
 
   ce iir issuer-did publish
@@ -23,8 +26,12 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from typing import Any
+
+import click
 
 from ce.iir.did_ops import (
+    ALGORITHM_RS256,
     call_create_challenges,
     call_get_organization_iir_detail,
     call_get_registry_resource,
@@ -36,13 +43,14 @@ from ce.iir.did_ops import (
     call_verify_jwt_signature,
     classify_did,
     merge_autofill,
-    sign_proof_jwt,
+    validate_algorithm,
     validate_ctid,
     validate_date,
     validate_did_key_prefix,
     validate_verification_method,
-    verify_proof_jwt,
 )
+from ce.implementations import iir_challenge_sign_ed25519 as _ed25519
+from ce.implementations import iir_challenge_sign_rs256 as _rs256
 from ce.utils.display import new_console, plain_table
 
 console = new_console()
@@ -53,13 +61,57 @@ OUTPUT_FIELDS = [
     "CTID",
     "DID",
     "VerificationMethod",
+    "Algorithm",
     "Challenge",
     "ProofJWT",
     "ValidFrom",
     "ValidUntil",
 ]
 ERROR_FIELDS = ["CTID", "DID", "VerificationMethod", "Algorithm", "Error"]
-PUBLISH_ERR_FIELDS = ["CTID", "DID", "VerificationMethod", "Challenge", "Error"]
+PUBLISH_ERR_FIELDS = [
+    "CTID",
+    "DID",
+    "VerificationMethod",
+    "Algorithm",
+    "Challenge",
+    "Error",
+]
+
+
+def is_pem_text(value: str) -> bool:
+    """True when value is PEM key text (real or literal \\n line breaks), not a path."""
+    return "-----BEGIN" in value or "\\n" in value
+
+
+def resolve_private_key(algorithm: str, private_key: str, csv_folder: Path) -> str:
+    if algorithm != ALGORITHM_RS256:
+        return private_key
+    if is_pem_text(private_key):
+        return private_key
+
+    candidate = csv_folder / Path(private_key).expanduser()
+    if _rs256.is_existing_file(str(candidate)):
+        return str(candidate)
+    return private_key
+
+
+def sign_challenge(
+    algorithm: str,
+    private_key: str,
+    kid: str,
+    payload: dict[str, Any],
+    csv_folder: Path,
+) -> str:
+    if algorithm == ALGORITHM_RS256:
+        key_value = resolve_private_key(algorithm, private_key, csv_folder)
+        return _rs256.sign_and_verify(key_value, kid, payload)
+
+    if is_pem_text(private_key):
+        raise click.ClickException(
+            "PrivateKey looks like an RSA/PEM key but Algorithm is Ed25519. "
+            "Use RS256 for RSA keys."
+        )
+    return _ed25519.sign_and_verify(private_key, kid, payload)
 
 
 def run_generate(
@@ -73,15 +125,20 @@ def run_generate(
     """Validate membership, registry, DIDs, create challenges, sign JWTs.
 
     Steps per row:
-      1. Validate CTID format
-      2. Membership check       — is the user a member of this org?
-      3. Registry check         — is the CTID published in the registry?
-      4. Classify DID + prefix check
-      5. DID API validation
-      6. Validate verification method
-      7. Create challenge
-      8. Sign JWT
-      9. Local JWT verification
+      1. Validate CTID format (and ValidFrom / ValidUntil)
+      2. Algorithm check        — Ed25519 or RS256, required on every row
+      3. Membership check       — is the user a member of this org?
+      4. Registry check         — is the CTID published in the registry?
+      5. Classify DID + did:key key type check (multicodec vs Algorithm)
+      6. DID API validation
+      7. Validate verification method
+      8. Create challenge
+      9. Sign JWT with the Algorithm's implementation, then verify it locally
+
+    PrivateKey per Algorithm:
+      Ed25519  multibase seed (z...)
+      RS256    PEM key file path (relative paths are read from the CSV's folder),
+               PEM text with literal \\n line breaks, or bare base64
 
     Returns (ok_count, error_count).
     """
@@ -144,6 +201,10 @@ def run_generate(
                 fail(err)
         if not error:
             ok, err, valid_until = validate_date(valid_until, "ValidUntil")
+            if not ok:
+                fail(err)
+        if not error:
+            ok, err = validate_algorithm(alg)
             if not ok:
                 fail(err)
 
@@ -233,14 +294,17 @@ def run_generate(
                 fail("PrivateKey is required for JWT signing")
             else:
                 try:
-                    proof_jwt = sign_proof_jwt(privkey, vm, challenge_payload)
+                    proof_jwt = sign_challenge(
+                        alg,
+                        privkey,
+                        vm,
+                        challenge_payload,
+                        input_file.parent,
+                    )
+                except click.ClickException as e:
+                    fail(f"JWT signing failed: {e.format_message()}")
                 except Exception as e:  # noqa: BLE001 - isolate signing failures to the current CSV row.
                     fail(f"JWT signing failed: {e}")
-
-        if not error:
-            ok, err = verify_proof_jwt(proof_jwt, vm)
-            if not ok:
-                fail(err)
 
         ctid_short = (ctid[:42] + "…") if len(ctid) > 43 else ctid
 
@@ -251,6 +315,7 @@ def run_generate(
                     "CTID": ctid,
                     "DID": did,
                     "VerificationMethod": vm,
+                    "Algorithm": alg,
                     "Challenge": challenge_uuid,
                     "ProofJWT": proof_jwt,
                     "ValidFrom": valid_from,
@@ -273,12 +338,12 @@ def run_generate(
 
     console.print(table)
 
-    with output_file.open("w", newline="") as f:
+    with output_file.open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=OUTPUT_FIELDS)
         writer.writeheader()
         writer.writerows(ok_rows)
 
-    with errors_file.open("w", newline="") as f:
+    with errors_file.open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=ERROR_FIELDS)
         writer.writeheader()
         writer.writerows(error_rows)
@@ -335,6 +400,7 @@ def run_upload(
         proof_jwt = row["ProofJWT"]
         challenge_uuid = row["Challenge"]
         vm = row["VerificationMethod"]
+        alg = row.get("Algorithm", "")
         valid_from = row.get("ValidFrom", "")
         valid_until = row.get("ValidUntil", "")
         ctid_short = (ctid[:42] + "…") if len(ctid) > 43 else ctid
@@ -403,6 +469,7 @@ def run_upload(
                     "CTID": ctid,
                     "DID": did,
                     "VerificationMethod": vm,
+                    "Algorithm": alg,
                     "Challenge": challenge_uuid,
                     "Error": pub_error,
                 }
@@ -412,7 +479,7 @@ def run_upload(
 
     console.print(table)
 
-    with publish_err_file.open("w", newline="") as f:
+    with publish_err_file.open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=PUBLISH_ERR_FIELDS)
         writer.writeheader()
         writer.writerows(publish_error_rows)

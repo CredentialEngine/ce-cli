@@ -1,0 +1,42 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: GET
+    uri: https://localhost:44330/iir-api/validateDidKey?alg=RSA&did=did%3Akey%3Az4MXj1wBzi9jUstyP212B7UHbo5kV4xCENsJtVJ22xgPZ2VH6Ak6Sb2P113btNn2wmvyah8HQvW2iKSZnHP4eUxZCPiMoT3qT6ufLSFMmVZyaNWEhsabGFdXBrtfeLWGqBuzgfKpS8W5tV41NKE5GPtJDhZT5VcH5fqw6FuTKa2NGnkyUSrPgQREQrzpPnuWzRBoXHomGXuXZ7dNBxfFVaWUN4hQ2iEv9MMEE7BHym7tTWg1geVpeca3xmCrqhssvVejkwY7s4T8d7UrNwYJLATWwN5HcNq7H1RyL85FyVBHePTs7ooh1qXGRAbD8Au4PeY5S2Gk9L1yjFaFU2yuBPKWyPNrnoZDhMH9KZTXwNW37sDzo7wTN
+  response:
+    body:
+      string: '{"Error":""}'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '12'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:22 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcdmFsaWRhdGVEaWRLZXk=?=
+    status:
+      code: 400
+      message: Bad Request
+version: 1

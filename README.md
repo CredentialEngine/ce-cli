@@ -3,43 +3,43 @@
 A command-line tool for managing Credential Engine platform resources.
 
 ## Requirements
- 
+
 - Python 3.11 or later
 - `pip`
 ## Installation
- 
+
 > **Recommended:** install inside a virtual environment. This avoids file-permission errors, PATH conflicts, and "invalid distribution" warnings from previous installs.
- 
+
 ### Option 1: Install from source with a virtual environment (recommended)
- 
+
 **macOS / Linux:**
- 
+
 ```bash
 git clone https://github.com/CredentialEngine/ce-cli.git
 cd ce-cli
- 
+
 python3 -m venv .venv
 source .venv/bin/activate
- 
+
 pip install -e .
 ```
- 
+
 **Windows (PowerShell):**
- 
+
 ```powershell
 git clone https://github.com/CredentialEngine/ce-cli.git
 cd ce-cli
- 
+
 python -m venv .venv
 .venv\Scripts\activate
- 
+
 pip install -e .
 ```
- 
+
 When the venv is active you'll see `(.venv)` in your prompt, and `ce` is automatically on `PATH`. To leave the venv, run `deactivate`. To re-enter it next time, run the activate command above from the project folder.
- 
+
 ### Option 2: Install from a release
- 
+
 1. Download the `.whl` from the [Releases page](https://github.com/CredentialEngine/ce-cli/releases).
 2. Install it (inside a venv is still recommended):
    ```bash
@@ -47,43 +47,43 @@ When the venv is active you'll see `(.venv)` in your prompt, and `ce` is automat
    ```
 
  ### Upgrading
- 
+
 From a release `.whl`:
- 
+
 ```bash
 pip install --upgrade ce_cli-<version>-py3-none-any.whl
 ```
- 
+
 From source: `git pull` and re-run `pip install -e .` inside your venv.
- 
+
 ### Option 3: Install from source without a venv
- 
+
 ```bash
 git clone https://github.com/CredentialEngine/ce-cli.git
 cd ce-cli
 pip install -e .
 ```
- 
+
 This puts the `ce` command on your `$PATH`. On Windows, see the [Windows PATH note](#windows-path-note) below if `ce` isn't found.
- 
+
 ### Verify the installation
- 
+
 ```bash
 ce --help
 ```
- 
+
 You should see the top-level command list.
- 
+
 ### Windows PATH note
- 
+
 When you install on Windows without a venv, pip often drops ce.exe into your user Scripts folder, which Windows doesn't put on PATH by default:
- 
+
 ```
 C:\Users\<you>\AppData\Roaming\Python\Python310\Scripts
 ```
- 
+
 If `ce --help` fails after install, either use a venv (recommended) or add that folder to your User PATH:
- 
+
 ```powershell
 [Environment]::SetEnvironmentVariable(
   "Path",
@@ -91,9 +91,9 @@ If `ce --help` fails after install, either use a venv (recommended) or add that 
   "User"
 )
 ```
- 
+
 Then **close and reopen PowerShell** existing windows won't pick up the new PATH.
- 
+
 
 
 ## Quick start
@@ -153,20 +153,29 @@ IIR commands are grouped by the noun they operate on:
 
 #### Sign a single challenge (`ce iir challenge sign`)
 
-Signs a CE-generated challenge JSON file with an Ed25519 private key (alg `EdDSA`) and verifies the resulting JWT against the public key resolved from the DID in the payload. No login required — offline for `did:key`, single HTTPS fetch for `did:web`.
+Signs a CE-generated challenge JSON file and verifies the resulting JWT against the public key resolved from the DID in the payload. `--algorithm` picks the key type. No login required: offline for `did:key`, a single HTTPS fetch for `did:web`.
 
-```bash
-ce iir challenge sign \
-  --private-key z3u2en... \
-  --challenge-file challenge.json \
-  --output signed-challenge.jwt
+| `--algorithm` | JWT `alg` | Key in the DID                           | DIDs                       |
+| ------------- | --------- | ---------------------------------------- | -------------------------- |
+| `Ed25519`     | `EdDSA`   | `Multikey` (`publicKeyMultibase`, `z...`) | `did:key`, `did:web`       |
+| `RS256`       | `RS256`   | `JsonWebKey2020` (`publicKeyJwk`, `kty: RSA`) | `did:web` only for now |
+
+```powershell
+ce iir challenge sign --algorithm Ed25519 --private-key z3u2en... --challenge-file challenge.json --output signed-challenge.jwt
+
+ce iir challenge sign --algorithm RS256 --private-key rsa-private-key.pem --challenge-file challenge.json --output signed-challenge.jwt
 ```
 
 | Flag               | Required | Description                                                          |
 | ------------------ | -------- | -------------------------------------------------------------------- |
-| `--private-key`    | Yes      | Ed25519 private seed, multibase base58btc (starts with `z`)          |
+| `--algorithm`      | Yes      | `Ed25519` or `RS256` (exact spelling)                                |
+| `--private-key`    | Yes      | Ed25519: private seed, multibase base58btc (starts with `z`). RS256: path to an unencrypted PEM key file (`BEGIN PRIVATE KEY` or `BEGIN RSA PRIVATE KEY`), the PEM text, or the bare base64 key |
 | `--challenge-file` | Yes      | Path to the challenge JSON produced by CE                            |
 | `--output`, `-o`   | No       | Write the JWT to this file. If omitted, the JWT is printed to stdout |
+
+RSA keys must be at least 2048 bits. For RS256 the DID document must list the key under `authentication`. RSA `did:key`
+is not supported yet: use a `did:web` with a `JsonWebKey2020` key. Giving an RSA key with `--algorithm Ed25519`, or an
+Ed25519 seed with `--algorithm RS256`, fails with a hint to use the other algorithm.
 
 The challenge JSON must include `did`, `challenge`, `aud`, `iat`, and `exp`. The `did` field is used as the JWT header `kid` and to resolve the public key for verification (`did:key` resolves offline; `did:web` is fetched over HTTPS using the OS trust store).
 
@@ -199,7 +208,7 @@ Register DIDs for multiple organizations in one go. The process has two phases.
 ce iir challenge bulk-sign --csv input.csv --output output.csv
 ```
 
-Validates each row (membership, registry lookup, DID resolution), creates challenges, signs JWTs with the provided private keys, and writes the results to an output CSV. If `--output` is omitted, defaults to `Output-<stem>-<UTC>.csv`. Failed rows are written to `Errors-<stem>-<UTC>.csv` (override with `--errors`).
+Validates each row (algorithm, membership, registry lookup, DID resolution), creates challenges, signs JWTs with the provided private keys using each row's `Algorithm`, verifies them against the DID, and writes the results to an output CSV. If `--output` is omitted, defaults to `Output-<stem>-<UTC>.csv`. Failed rows are written to `Errors-<stem>-<UTC>.csv` (override with `--errors`).
 
 **Phase 2 — Publish to the IIR registry (`ce iir issuer-did publish`):**
 
@@ -207,7 +216,7 @@ Validates each row (membership, registry lookup, DID resolution), creates challe
 ce iir issuer-did publish --input output.csv
 ```
 
-Verifies the JWT signatures and publishes each issuer to the IIR. Pass `--yes`/`-y` to skip the confirmation prompt. Failed publishes are written to `PublishErrors-<stem>-<UTC>.csv` (override with `--publish-errors`).
+Verifies the JWT signatures and publishes each issuer to the IIR. Ed25519 and RS256 rows are handled the same way: the API reads the algorithm from the JWT. Pass `--yes`/`-y` to skip the confirmation prompt. Failed publishes are written to `PublishErrors-<stem>-<UTC>.csv` (override with `--publish-errors`).
 
 #### Input CSV format
 
@@ -216,8 +225,8 @@ Verifies the JWT signatures and publishes each issuer to the IIR. Pass `--yes`/`
 | `CTID`               | Yes         | The organization's CTID (must be published in the registry)   |
 | `DID`                | Yes         | `did:key:...` or `did:web:...`                                |
 | `VerificationMethod` | Yes         | Full verification method ID (e.g., `did:key:z6Mk...#z6Mk...`) |
-| `Algorithm`          | For did:key | `Ed25519`, `secp256k1`, `P-256`, or `X25519`                  |
-| `PrivateKey`         | Yes         | Multibase-encoded private key for signing                     |
+| `Algorithm`          | Yes         | `Ed25519` or `RS256`, on every row (did:web included)         |
+| `PrivateKey`         | Yes         | Ed25519: multibase seed (`z...`). RS256: PEM key file path, PEM text with literal `\n` line breaks, or bare base64 |
 | `ValidFrom`          | No          | Date when the issuer becomes valid (MM/DD/YYYY)               |
 | `ValidUntil`         | No          | Date when the issuer expires (MM/DD/YYYY)                     |
 
@@ -226,7 +235,8 @@ Example:
 ```csv
 CTID,DID,VerificationMethod,Algorithm,PrivateKey,ValidFrom,ValidUntil
 ce-12345678-...,did:key:z6MkhaX...,did:key:z6MkhaX...#z6MkhaX...,Ed25519,z3u2en...,01/01/2024,12/31/2025
-ce-87654321-...,did:web:example.com,did:web:example.com#key-1,,z3u2en...,,
+ce-87654321-...,did:web:example.com,did:web:example.com#key-1,Ed25519,z3u2en...,,
+ce-87654321-...,did:web:example.com,did:web:example.com#key-2,RS256,keys\rsa-private-key.pem,,
 ```
 
 `ValidFrom` and `ValidUntil` are optional.
@@ -307,15 +317,18 @@ ce-cli/
     │   ├── env.py                 # ce env list / use / show
     │   ├── config.py              # ce config set / get / list / reset
     │   ├── iir.py                 # ce iir challenge bulk-sign, ce iir issuer-did publish
-    │   ├── iir_sign_challenge.py  # ce iir challenge sign
     │   └── resource.py            # ce resource list / show / create / delete
     ├── config/
     │   ├── settings.py            # OIDCSettings, token I/O, paths
     │   └── context.py             # Environment model, active-env helpers
     ├── iir/
+    │   ├── challenge/
+    │   │   └── sign.py            # ce iir challenge sign (--algorithm Ed25519 | RS256)
     │   ├── csv_processor.py       # Bulk DID upload (bulk-sign + publish)
-    │   └── did_ops.py             # DID validation, challenges, JWT signing
+    │   └── did_ops.py             # DID validation, challenges, IIR API calls
     ├── implementations/
+    │   ├── iir_challenge_sign_ed25519.py  # Ed25519 (EdDSA) signing and verification
+    │   ├── iir_challenge_sign_rs256.py    # RS256 signing and verification
     │   └── publisher/             # Behind ce publisher: client.py, service.py, cli.py (shared options and errors)
     ├── publisher/                 # ce publisher: a noun is a folder, a verb is a file that exposes `main`
     │   └── project/

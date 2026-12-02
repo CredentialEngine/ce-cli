@@ -1,0 +1,90 @@
+interactions:
+- request:
+    body: Ctid=ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73&VerificationMethodIds=did%3Akey%3Az4MXj1wBzi9jUstyNt8jPr5DXnHRkBQ5n2E7pE7X5PYUoxnyqgEaFJWvJ97vV4R9c3f1MrJcNoSBHC1PyiAEankju2i5TRjfePwa97whbwag3p4Bx5ea3rVNF87P6syMx21EimhXWZVbAP3EFvSLffBECSL8wJLcZu8XFeMEehG7xRcUqtevMikTTafH7bEeriESYWsqSSpasG6uuTC41ZnKBHzaq72Bby3wiCEfcfjW3k4iVuLVYXnGRbTcwXFnMNhVcWkH7oWke9wYiL7xPHczC3BHNi4YEDxuZKuryZQPndR9EHvgsTs9q2g1h7hCo91335MDcWQd519QfXurjMAg8v9iWB2bwKQMRCW6MYopmSHyRenbr%23z4MXj1wBzi9jUstyNt8jPr5DXnHRkBQ5n2E7pE7X5PYUoxnyqgEaFJWvJ97vV4R9c3f1MrJcNoSBHC1PyiAEankju2i5TRjfePwa97whbwag3p4Bx5ea3rVNF87P6syMx21EimhXWZVbAP3EFvSLffBECSL8wJLcZu8XFeMEehG7xRcUqtevMikTTafH7bEeriESYWsqSSpasG6uuTC41ZnKBHzaq72Bby3wiCEfcfjW3k4iVuLVYXnGRbTcwXFnMNhVcWkH7oWke9wYiL7xPHczC3BHNi4YEDxuZKuryZQPndR9EHvgsTs9q2g1h7hCo91335MDcWQd519QfXurjMAg8v9iWB2bwKQMRCW6MYopmSHyRenbr
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '828'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/createChallenges
+  response:
+    body:
+      string: '[{"Challenge":"bc8c8544-0cd1-4de2-b81f-e9ef4e741ad2","Did":"did:key:z4MXj1wBzi9jUstyNt8jPr5DXnHRkBQ5n2E7pE7X5PYUoxnyqgEaFJWvJ97vV4R9c3f1MrJcNoSBHC1PyiAEankju2i5TRjfePwa97whbwag3p4Bx5ea3rVNF87P6syMx21EimhXWZVbAP3EFvSLffBECSL8wJLcZu8XFeMEehG7xRcUqtevMikTTafH7bEeriESYWsqSSpasG6uuTC41ZnKBHzaq72Bby3wiCEfcfjW3k4iVuLVYXnGRbTcwXFnMNhVcWkH7oWke9wYiL7xPHczC3BHNi4YEDxuZKuryZQPndR9EHvgsTs9q2g1h7hCo91335MDcWQd519QfXurjMAg8v9iWB2bwKQMRCW6MYopmSHyRenbr#z4MXj1wBzi9jUstyNt8jPr5DXnHRkBQ5n2E7pE7X5PYUoxnyqgEaFJWvJ97vV4R9c3f1MrJcNoSBHC1PyiAEankju2i5TRjfePwa97whbwag3p4Bx5ea3rVNF87P6syMx21EimhXWZVbAP3EFvSLffBECSL8wJLcZu8XFeMEehG7xRcUqtevMikTTafH7bEeriESYWsqSSpasG6uuTC41ZnKBHzaq72Bby3wiCEfcfjW3k4iVuLVYXnGRbTcwXFnMNhVcWkH7oWke9wYiL7xPHczC3BHNi4YEDxuZKuryZQPndR9EHvgsTs9q2g1h7hCo91335MDcWQd519QfXurjMAg8v9iWB2bwKQMRCW6MYopmSHyRenbr","Aud":"https://issuerregistry.credentialengine.org","Iat":1796175264,"Exp":1796261664,"Ctid":"ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73","CreatedDate":"2026-12-02T01:34:24.5040706+00:00"}]'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '1003'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcY3JlYXRlQ2hhbGxlbmdlcw==?=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: Jwt=eyJhbGciOiJSUzI1NiIsImtpZCI6ImRpZDprZXk6ejRNWGoxd0J6aTlqVXN0eU50OGpQcjVEWG5IUmtCUTVuMkU3cEU3WDVQWVVveG55cWdFYUZKV3ZKOTd2VjRSOWMzZjFNckpjTm9TQkhDMVB5aUFFYW5ranUyaTVUUmpmZVB3YTk3d2hid2FnM3A0Qng1ZWEzclZORjg3UDZzeU14MjFFaW1oWFdaVmJBUDNFRnZTTGZmQkVDU0w4d0pMY1p1OFhGZU1FZWhHN3hSY1VxdGV2TWlrVFRhZkg3YkVlcmlFU1lXc3FTU3Bhc0c2dXVUQzQxWm5LQkh6YXE3MkJieTN3aUNFZmNmalczazRpVnVMVllYbkdSYlRjd1hGbk1OaFZjV2tIN29Xa2U5d1lpTDd4UEhjekMzQkhOaTRZRUR4dVpLdXJ5WlFQbmRSOUVIdmdzVHM5cTJnMWg3aENvOTEzMzVNRGNXUWQ1MTlRZlh1cmpNQWc4djlpV0IyYndLUU1SQ1c2TVlvcG1TSHlSZW5iciN6NE1YajF3QnppOWpVc3R5TnQ4alByNURYbkhSa0JRNW4yRTdwRTdYNVBZVW94bnlxZ0VhRkpXdko5N3ZWNFI5YzNmMU1ySmNOb1NCSEMxUHlpQUVhbmtqdTJpNVRSamZlUHdhOTd3aGJ3YWczcDRCeDVlYTNyVk5GODdQNnN5TXgyMUVpbWhYV1pWYkFQM0VGdlNMZmZCRUNTTDh3SkxjWnU4WEZlTUVlaEc3eFJjVXF0ZXZNaWtUVGFmSDdiRWVyaUVTWVdzcVNTcGFzRzZ1dVRDNDFabktCSHphcTcyQmJ5M3dpQ0VmY2ZqVzNrNGlWdUxWWVhuR1JiVGN3WEZuTU5oVmNXa0g3b1drZTl3WWlMN3hQSGN6QzNCSE5pNFlFRHh1Wkt1cnlaUVBuZFI5RUh2Z3NUczlxMmcxaDdoQ285MTMzNU1EY1dRZDUxOVFmWHVyak1BZzh2OWlXQjJid0tRTVJDVzZNWW9wbVNIeVJlbmJyIiwidHlwIjoiSldUIn0.eyJkaWQiOiJkaWQ6a2V5Ono0TVhqMXdCemk5alVzdHlOdDhqUHI1RFhuSFJrQlE1bjJFN3BFN1g1UFlVb3hueXFnRWFGSld2Sjk3dlY0UjljM2YxTXJKY05vU0JIQzFQeWlBRWFua2p1Mmk1VFJqZmVQd2E5N3doYndhZzNwNEJ4NWVhM3JWTkY4N1A2c3lNeDIxRWltaFhXWlZiQVAzRUZ2U0xmZkJFQ1NMOHdKTGNadThYRmVNRWVoRzd4UmNVcXRldk1pa1RUYWZIN2JFZXJpRVNZV3NxU1NwYXNHNnV1VEM0MVpuS0JIemFxNzJCYnkzd2lDRWZjZmpXM2s0aVZ1TFZZWG5HUmJUY3dYRm5NTmhWY1drSDdvV2tlOXdZaUw3eFBIY3pDM0JITmk0WUVEeHVaS3VyeVpRUG5kUjlFSHZnc1RzOXEyZzFoN2hDbzkxMzM1TURjV1FkNTE5UWZYdXJqTUFnOHY5aVdCMmJ3S1FNUkNXNk1Zb3BtU0h5UmVuYnIjejRNWGoxd0J6aTlqVXN0eU50OGpQcjVEWG5IUmtCUTVuMkU3cEU3WDVQWVVveG55cWdFYUZKV3ZKOTd2VjRSOWMzZjFNckpjTm9TQkhDMVB5aUFFYW5ranUyaTVUUmpmZVB3YTk3d2hid2FnM3A0Qng1ZWEzclZORjg3UDZzeU14MjFFaW1oWFdaVmJBUDNFRnZTTGZmQkVDU0w4d0pMY1p1OFhGZU1FZWhHN3hSY1VxdGV2TWlrVFRhZkg3YkVlcmlFU1lXc3FTU3Bhc0c2dXVUQzQxWm5LQkh6YXE3MkJieTN3aUNFZmNmalczazRpVnVMVllYbkdSYlRjd1hGbk1OaFZjV2tIN29Xa2U5d1lpTDd4UEhjekMzQkhOaTRZRUR4dVpLdXJ5WlFQbmRSOUVIdmdzVHM5cTJnMWg3aENvOTEzMzVNRGNXUWQ1MTlRZlh1cmpNQWc4djlpV0IyYndLUU1SQ1c2TVlvcG1TSHlSZW5iciIsImNoYWxsZW5nZSI6ImJjOGM4NTQ0LTBjZDEtNGRlMi1iODFmLWU5ZWY0ZTc0MWFkMiIsImF1ZCI6Imh0dHBzOi8vaXNzdWVycmVnaXN0cnkuY3JlZGVudGlhbGVuZ2luZS5vcmciLCJpYXQiOjE3OTYxNzUyNjQsImV4cCI6MTc5NjI2MTY2NCwiY3RpZCI6ImNlLWE0MDQxOTgzLWIxYWUtNGFkNC1hNDNkLTI4NGE1YjRiMmQ3MyJ9.VxxCx8Mbax3eIEIP8o0-KshkigXy4O1NPVbo7YxylW7McJynkkibtSmfEcbOOVAQ6Yx92vJOUIa7ziWrVtlbfs8ogjb3GnBI05RT97T0hYvWIvuNe7M85rTe97RVYatLmzjsaxajaLtE58h37GFMf-IxF5MfrSDXEKsaI1JsK2ecj_V2H7z9Y9Hw0vjbvclc-dEWDcQ9q56-ItQWN66PRdmDiEz6ZSbdROXWX6sthpirCH10iCql-3Q2x_rW7w4rnC9ztMlJCNRYbo3F5qXLj7d-NV_1xVf0hzMF6qiHD9XhJoIAwfQ9qj9rQCS8YYuTd9ZF9DTHGPrVoHam2OynNg&ChallengeId=bc8c8544-0cd1-4de2-b81f-e9ef4e741ad2
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '2720'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/validateJwt
+  response:
+    body:
+      string: '{"Error":""}'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '12'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcdmFsaWRhdGVKd3Q=?=
+    status:
+      code: 400
+      message: Bad Request
+version: 1

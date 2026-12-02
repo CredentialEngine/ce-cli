@@ -8,6 +8,7 @@
 
 Signs one CE challenge and produces a Proof JWT, then verifies it against the
 public key resolved from the DID (did:key or did:web). No login required.
+RS256 is supported for did:web only for now.
 --algorithm picks the implementation:
 
   Ed25519  alg=EdDSA, --private-key is a multibase seed (z...).
@@ -24,6 +25,7 @@ from typing import Any
 import click
 from rich.console import Console
 
+from ce.iir import did_ops
 from ce.implementations import iir_challenge_sign_ed25519 as _ed25519
 from ce.implementations import iir_challenge_sign_rs256 as _rs256
 
@@ -120,6 +122,7 @@ def main(
     \b
     --algorithm Ed25519 : --private-key is the multibase seed (z...).
     --algorithm RS256   : --private-key is a PEM file path or the PEM text.
+                          did:web only for now (RSA did:key is not supported yet).
     The challenge JSON must include: did, challenge, aud, iat, exp.
     Signature verification uses did:key (offline) or did:web (HTTPS).
 
@@ -140,6 +143,8 @@ def main(
     kid = payload_obj["did"].strip()
 
     if algorithm == ALGORITHM_RS256:
+        if kid.startswith("did:key:") and not did_ops.RSA_DID_KEY_ENABLED:
+            raise click.ClickException(did_ops.RSA_DID_KEY_HIDDEN_MESSAGE)
         token = _rs256.sign_and_verify(private_key, kid, payload_obj)
     else:
         if looks_like_rsa_key(private_key):

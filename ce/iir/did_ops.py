@@ -61,13 +61,20 @@ CE_GUID_RE = re.compile(
     re.IGNORECASE,
 )
 
-SUPPORTED_ALGORITHMS = {"Ed25519", "secp256k1", "P-256", "X25519"}
+ALGORITHM_ED25519 = "Ed25519"
+ALGORITHM_RS256 = "RS256"
 
-DID_KEY_PREFIX_MAP = {
-    "z6Mk": "Ed25519",
-    "zQ3s": "secp256k1",
-    "zDn": "P-256",
-    "z6LS": "X25519",
+SUPPORTED_ALGORITHMS = {ALGORITHM_ED25519, ALGORITHM_RS256}
+
+RSA_DID_KEY_ENABLED = False
+RSA_DID_KEY_HIDDEN_MESSAGE = (
+    "RS256 is supported for did:web only for now. RSA did:key is not supported yet."
+)
+RSA_PUB_MULTICODEC = 0x1205
+
+DID_KEY_CODEC_MAP = {
+    0xED: ("Ed25519", ALGORITHM_ED25519),  # ed25519-pub
+    RSA_PUB_MULTICODEC: ("RSA", ALGORITHM_RS256),  # rsa-pub
 }
 
 IIR_TASK = "IIR"
@@ -161,28 +168,52 @@ def classify_did(did: str) -> tuple[str, str]:
     return "unknown", f"unrecognised DID method in '{did}'"
 
 
-def validate_did_key_prefix(did: str, algorithm: str) -> tuple[bool, str]:
+def validate_algorithm(algorithm: str) -> tuple[bool, str]:
     if not algorithm:
-        return False, "Algorithm is required for did:key"
+        return (
+            False,
+            f"Algorithm is required — must be one of {', '.join(sorted(SUPPORTED_ALGORITHMS))}",
+        )
     if algorithm not in SUPPORTED_ALGORITHMS:
         return (
             False,
             f"unsupported algorithm '{algorithm}' — must be one of {', '.join(sorted(SUPPORTED_ALGORITHMS))}",
         )
-    key_part = did[len("did:key:") :]
+    return True, ""
+
+
+def validate_did_key_prefix(did: str, algorithm: str) -> tuple[bool, str]:
+    ok, err = validate_algorithm(algorithm)
+    if not ok:
+        return False, err
+
+    key_part = did[len("did:key:") :].split("#", 1)[0]
     if not key_part:
         return False, "did:key has no key material after 'did:key:'"
-    expected = next(
-        (alg for pfx, alg in DID_KEY_PREFIX_MAP.items() if key_part.startswith(pfx)),
-        None,
-    )
-    if expected is None:
-        return False, f"unrecognised did:key prefix '{key_part[:8]}...'"
-    if expected != algorithm:
+
+    try:
+        raw = _decode_multibase_base58btc(key_part)
+        codec, _ = _parse_uvarint(raw)
+    except ValueError as e:
+        return False, f"invalid did:key encoding: {e}"
+
+    if codec == RSA_PUB_MULTICODEC and not RSA_DID_KEY_ENABLED:
+        return False, RSA_DID_KEY_HIDDEN_MESSAGE
+
+    entry = DID_KEY_CODEC_MAP.get(codec)
+    if entry is None:
         return (
             False,
-            f"algorithm mismatch: key prefix suggests '{expected}' but CSV declares '{algorithm}'",
+            f"unsupported did:key key type (multicodec 0x{codec:X}) — supported: Ed25519, RSA",
         )
+
+    key_type, expected = entry
+    if expected != algorithm:
+        message = (
+            f"algorithm mismatch: did:key holds an {key_type} key (use {expected}) "
+            f"but CSV declares '{algorithm}'"
+        )
+        return False, message
     return True, ""
 
 
