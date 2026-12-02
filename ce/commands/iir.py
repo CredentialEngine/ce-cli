@@ -59,7 +59,10 @@ challenge_group.add_command(sign_command, name="sign")
     "csv_path",
     required=True,
     type=click.Path(exists=True, dir_okay=False, readable=True),
-    help="Input CSV file (columns: CTID, DID, VerificationMethod, Algorithm, PrivateKey, ValidFrom, ValidUntil).",
+    help=(
+        "Input CSV file (columns: CTID, DID, VerificationMethod, Algorithm, "
+        "PrivateKey, ValidFrom, ValidUntil). Algorithm is Ed25519 or RS256."
+    ),
 )
 @click.option(
     "--output",
@@ -82,18 +85,26 @@ def bulk_sign(csv_path: str, output_path: str | None, errors_path: str | None) -
     Checks per row:
       1.  CTID format
       2.  Date format validation (ValidFrom, ValidUntil if provided)
-      3.  Membership check - Is user a member of the org
-      4.  Registry check - Is CTID published to the registry
-      5.  DID classification
-      6.  DID validation via API
-      7.  Verification method
-      8.  Create challenge
-      9.  Sign JWT
-      10. Local JWT verification
+      3.  Algorithm - Ed25519 or RS256
+      4.  Membership check - Is user a member of the org
+      5.  Registry check - Is CTID published to the registry
+      6.  DID classification (did:key key type must match Algorithm)
+      7.  DID validation via API
+      8.  Verification method
+      9.  Create challenge
+      10. Sign JWT with the row's Algorithm and verify it against the DID
 
     \b
     Input CSV columns (required):
       CTID, DID, VerificationMethod, Algorithm, PrivateKey
+
+    \b
+    Algorithm and PrivateKey (required on every row, did:web included):
+      Ed25519  PrivateKey is the multibase seed (z...)
+      RS256    PrivateKey is a PEM key file path (relative paths are read
+               from the CSV's folder), PEM text with literal \\n line
+               breaks, or bare base64
+    A did:web with two keys needs one row per key, each with its own Algorithm.
 
     \b
     Input CSV columns (optional):

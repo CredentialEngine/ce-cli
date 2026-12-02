@@ -221,6 +221,12 @@ class TestEd25519:
         assert "--algorithm RS256" in output
 
 
+@pytest.fixture
+def rsa_did_key_enabled(monkeypatch):
+    monkeypatch.setattr("ce.iir.did_ops.RSA_DID_KEY_ENABLED", True)
+
+
+@pytest.mark.usefixtures("rsa_did_key_enabled")
 class TestRs256:
     def test_pem_file_did_key(self, rsa_pem_file, rsa_kid, tmp_path):
         out_path = tmp_path / "signed.jwt"
@@ -352,6 +358,78 @@ class TestRs256:
 
         assert code != 0
         assert "exp" in output
+
+
+class TestRsaDidKeyHidden:
+    def test_rs256_with_rsa_did_key_is_rejected(self, rsa_pem_file, rsa_kid, tmp_path):
+        with patch(f"{RS256_MODULE}.sign_and_verify") as sign:
+            code, output = _run(
+                [
+                    "--algorithm",
+                    "RS256",
+                    "--private-key",
+                    str(rsa_pem_file),
+                    "--challenge-file",
+                    str(_write_challenge(tmp_path, rsa_kid)),
+                ]
+            )
+
+        assert code != 0
+        assert (
+            "RS256 is supported for did:web only for now. RSA did:key is not supported yet."
+            in output
+        )
+        sign.assert_not_called()
+
+    def test_rs256_with_ed25519_did_key_is_rejected(
+        self, rsa_pem_file, ed25519_keys, tmp_path
+    ):
+        _, ed_kid = ed25519_keys
+        code, output = _run(
+            [
+                "--algorithm",
+                "RS256",
+                "--private-key",
+                str(rsa_pem_file),
+                "--challenge-file",
+                str(_write_challenge(tmp_path, ed_kid)),
+            ]
+        )
+
+        assert code != 0
+        assert "did:web only for now" in output
+
+    def test_rs256_with_did_web_is_not_blocked(self, rsa_pem_file, tmp_path):
+        with patch(f"{RS256_MODULE}.sign_and_verify", return_value="a.b.c") as sign:
+            code, output = _run(
+                [
+                    "--algorithm",
+                    "RS256",
+                    "--private-key",
+                    str(rsa_pem_file),
+                    "--challenge-file",
+                    str(_write_challenge(tmp_path, DID_WEB_KID)),
+                ]
+            )
+
+        assert code == 0, output
+        assert sign.call_args.args[1] == DID_WEB_KID
+
+    def test_ed25519_did_key_still_signs(self, ed25519_keys, tmp_path):
+        seed, ed_kid = ed25519_keys
+        code, output = _run(
+            [
+                "--algorithm",
+                "Ed25519",
+                "--private-key",
+                seed,
+                "--challenge-file",
+                str(_write_challenge(tmp_path, ed_kid)),
+            ]
+        )
+
+        assert code == 0, output
+        assert _decode_segment(output.strip().splitlines()[-1], 0)["alg"] == "EdDSA"
 
 
 class TestRegistration:

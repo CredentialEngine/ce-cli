@@ -1,0 +1,90 @@
+interactions:
+- request:
+    body: Ctid=ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73&VerificationMethodIds=did%3Aweb%3Asandbox.credentialengine.org%23key-1
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '115'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/createChallenges
+  response:
+    body:
+      string: '[{"Challenge":"f3218abd-5778-4ef3-9628-7a920173e173","Did":"did:web:sandbox.credentialengine.org#key-1","Aud":"https://issuerregistry.credentialengine.org","Iat":1796175264,"Exp":1796261664,"Ctid":"ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73","CreatedDate":"2026-12-02T01:34:24.0387441+00:00"}]'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '290'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcY3JlYXRlQ2hhbGxlbmdlcw==?=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: Jwt=eyJhbGciOiJSUzI1NiIsImtpZCI6ImRpZDp3ZWI6c2FuZGJveC5jcmVkZW50aWFsZW5naW5lLm9yZyNrZXktMSIsInR5cCI6IkpXVCJ9.eyJkaWQiOiJkaWQ6d2ViOnNhbmRib3guY3JlZGVudGlhbGVuZ2luZS5vcmcja2V5LTEiLCJjaGFsbGVuZ2UiOiJmMzIxOGFiZC01Nzc4LTRlZjMtOTYyOC03YTkyMDE3M2UxNzMiLCJhdWQiOiJodHRwczovL2lzc3VlcnJlZ2lzdHJ5LmNyZWRlbnRpYWxlbmdpbmUub3JnIiwiaWF0IjoxNzk2MTc1MjY0LCJleHAiOjE3OTYyNjE2NjQsImN0aWQiOiJjZS1hNDA0MTk4My1iMWFlLTRhZDQtYTQzZC0yODRhNWI0YjJkNzMifQ.AWFxr0tFiH-0fJX53qM9Mk_7-yyn44dMIPP2BG5lHt7PJLtCHFsvB2kiKfvU7Hf-TmF8jwKbxP6LDvtFLY8-08NC40lxdH3tHSyT30IBz7IXCujgVr3lahXHTUnjpoWaeWDz2i9zm5krtkRVmGw9M6AUL1488xefodzQrUsZHa3UETX0GahjqLRAg9xS80rjKIa2XBXrSZHj-t_e-Dpym_0Xe6ooIboDmF__b0P8DABwoGJL9XBFgcIQ3YeSYuFIuHPTgkBNG8AsJ_Rw6_QzwrThqz2PZTwT-hokhL7p-4j8yCU4bS3iWLRbg_vThGQ704NEpdalS0jnq3turTMoEQ&ChallengeId=f3218abd-5778-4ef3-9628-7a920173e173
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '819'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/validateJwt
+  response:
+    body:
+      string: '{"Error":""}'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '12'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcdmFsaWRhdGVKd3Q=?=
+    status:
+      code: 400
+      message: Bad Request
+version: 1

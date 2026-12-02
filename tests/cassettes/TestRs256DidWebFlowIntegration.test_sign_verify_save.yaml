@@ -1,0 +1,182 @@
+interactions:
+- request:
+    body: Ctid=ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73&VerificationMethodIds=did%3Aweb%3Asandbox.credentialengine.org%23key-1
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '115'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/createChallenges
+  response:
+    body:
+      string: '[{"Challenge":"267dcc70-ee78-4001-8418-c4065ab19dae","Did":"did:web:sandbox.credentialengine.org#key-1","Aud":"https://issuerregistry.credentialengine.org","Iat":1796175263,"Exp":1796261663,"Ctid":"ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73","CreatedDate":"2026-12-02T01:34:23.4466571+00:00"}]'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '290'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:22 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcY3JlYXRlQ2hhbGxlbmdlcw==?=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - application/did+json, application/json
+      accept-encoding:
+      - gzip, deflate, zstd
+      connection:
+      - keep-alive
+      host:
+      - sandbox.credentialengine.org
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: GET
+    uri: https://sandbox.credentialengine.org/.well-known/did.json
+  response:
+    body:
+      string: "{\r\n\"@context\": [\r\n\t  \"https://www.w3.org/ns/did/v1\",\r\n\t
+        \ \"https://w3id.org/security/suites/ed25519-2020/v1\",\r\n\t  \"https://w3id.org/security/suites/x25519-2020/v1\"\r\n\t],\r\n\t\"id\":
+        \"did:web:sandbox.credentialengine.org\",\r\n\t\"verificationMethod\": [\r\n\t
+        \ {\r\n\t\t\"id\": \"did:web:sandbox.credentialengine.org#z6MkwYGVFm6oFReLYwoHLobjVV5PBjnaYwB9VvJahn4nAx4f\",\r\n\t\t\"type\":
+        \"Ed25519VerificationKey2020\",\r\n\t\t\"controller\": \"did:web:sandbox.credentialengine.org\",\r\n\t\t\"publicKeyMultibase\":
+        \"z6MkwYGVFm6oFReLYwoHLobjVV5PBjnaYwB9VvJahn4nAx4f\"\r\n\t  },\r\n\t  {\r\n
+        \     \"id\": \"did:web:sandbox.credentialengine.org#key-1\",\r\n      \"type\":
+        \"JsonWebKey2020\",\r\n      \"controller\": \"did:web:sandbox.credentialengine.org\",\r\n
+        \     \"publicKeyJwk\": {\r\n        \"kty\": \"RSA\",\r\n        \"n\": \"1xcCnJh3uciJ4JVy5ttEQMVON23oXVcabjUvthA--mJYgysnA3rc-sNEX2W3hzjPVDZYdqy9BcDERAifQ2xpv49spPnWsCN6yLHncNtboYsBNwMnhJOWL_ih7kvpDQuxkRrIMrM2h8Jasrf1qZOX7e7iJw1ucNVh7qf6DdQPtEw0uaBk0U29EpeHjkTY8M7lKg24miHfx903T9589s5_mGpbsTNdATU6ngVd9aQdJH4d-XN8qy6CfKNfX4lxfqYO8h871nXwiaIkB4dul91iSSUjxG9C49wHchu_B10lL8eIPNZ99ZZ_Q0EKE76S6vD02BNziApOYmpcM6_r9rJZ0Q\",\r\n
+        \       \"e\": \"AQAB\",\r\n        \"alg\": \"RS256\",\r\n        \"use\":
+        \"sig\"\r\n      }\r\n    }\r\n\t],\r\n\t\"assertionMethod\": [\r\n\t\t\"did:web:sandbox.credentialengine.org#z6MkwYGVFm6oFReLYwoHLobjVV5PBjnaYwB9VvJahn4nAx4f\",\r\n\t\t\"did:web:sandbox.credentialengine.org#key-1\"\r\n\t],\r\n\t\"authentication\":[\r\n\t\t\"did:web:sandbox.credentialengine.org#z6MkwYGVFm6oFReLYwoHLobjVV5PBjnaYwB9VvJahn4nAx4f\",\r\n\t\t\"did:web:sandbox.credentialengine.org#key-1\"\r\n\t]\r\n\t\r\n}\r\n"
+    headers:
+      accept-ranges:
+      - bytes
+      content-length:
+      - '1524'
+      content-type:
+      - application/json
+      date:
+      - Wed, 02 Dec 2026 01:33:56 GMT
+      etag:
+      - '"4288ec267978dd1:0"'
+      last-modified:
+      - Thu, 19 Nov 2026 22:56:03 GMT
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+    status:
+      code: 200
+      message: OK
+- request:
+    body: Jwt=eyJhbGciOiJSUzI1NiIsImtpZCI6ImRpZDp3ZWI6c2FuZGJveC5jcmVkZW50aWFsZW5naW5lLm9yZyNrZXktMSIsInR5cCI6IkpXVCJ9.eyJkaWQiOiJkaWQ6d2ViOnNhbmRib3guY3JlZGVudGlhbGVuZ2luZS5vcmcja2V5LTEiLCJjaGFsbGVuZ2UiOiIyNjdkY2M3MC1lZTc4LTQwMDEtODQxOC1jNDA2NWFiMTlkYWUiLCJhdWQiOiJodHRwczovL2lzc3VlcnJlZ2lzdHJ5LmNyZWRlbnRpYWxlbmdpbmUub3JnIiwiaWF0IjoxNzk2MTc1MjYzLCJleHAiOjE3OTYyNjE2NjMsImN0aWQiOiJjZS1hNDA0MTk4My1iMWFlLTRhZDQtYTQzZC0yODRhNWI0YjJkNzMifQ.osapf3vP_aqi_ZrUz8KeW-BJCc_b-4Yepv0FVR1zf0PYzIPBlkTjQR-N5JV4zR0TTkzcdfswq2vCOvrhzus6XZ5mRUS3-E8IuFJUE9vbKBsba2C8cJZwRWAEa2Gd3uBMxhheRG4Gu5nHPu7bwRxBrZ1x66NGEmYhZZnKfbi5LLgOaxiOCzFFTud8m47wRAs02HsisUAz49ewdfSeZ1RL87cjVVRBLZNW1VnJoX0CmFxewPHpoPLbkT6qvs1h1972JMai0eIbhwyqpMzdYlOlDxV93Ixhy2qgr6153oumWdQT_LHBoIaI1YoNxXIkmFApG5XCLbiY1-lAMwvXsvsUEA&ChallengeId=267dcc70-ee78-4001-8418-c4065ab19dae
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '819'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/validateJwt
+  response:
+    body:
+      string: '{"Valid":true}'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '14'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcdmFsaWRhdGVKd3Q=?=
+    status:
+      code: 200
+      message: OK
+- request:
+    body: Ctid=ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73&ChallengeId=267dcc70-ee78-4001-8418-c4065ab19dae&Token=eyJhbGciOiJSUzI1NiIsImtpZCI6ImRpZDp3ZWI6c2FuZGJveC5jcmVkZW50aWFsZW5naW5lLm9yZyNrZXktMSIsInR5cCI6IkpXVCJ9.eyJkaWQiOiJkaWQ6d2ViOnNhbmRib3guY3JlZGVudGlhbGVuZ2luZS5vcmcja2V5LTEiLCJjaGFsbGVuZ2UiOiIyNjdkY2M3MC1lZTc4LTQwMDEtODQxOC1jNDA2NWFiMTlkYWUiLCJhdWQiOiJodHRwczovL2lzc3VlcnJlZ2lzdHJ5LmNyZWRlbnRpYWxlbmdpbmUub3JnIiwiaWF0IjoxNzk2MTc1MjYzLCJleHAiOjE3OTYyNjE2NjMsImN0aWQiOiJjZS1hNDA0MTk4My1iMWFlLTRhZDQtYTQzZC0yODRhNWI0YjJkNzMifQ.osapf3vP_aqi_ZrUz8KeW-BJCc_b-4Yepv0FVR1zf0PYzIPBlkTjQR-N5JV4zR0TTkzcdfswq2vCOvrhzus6XZ5mRUS3-E8IuFJUE9vbKBsba2C8cJZwRWAEa2Gd3uBMxhheRG4Gu5nHPu7bwRxBrZ1x66NGEmYhZZnKfbi5LLgOaxiOCzFFTud8m47wRAs02HsisUAz49ewdfSeZ1RL87cjVVRBLZNW1VnJoX0CmFxewPHpoPLbkT6qvs1h1972JMai0eIbhwyqpMzdYlOlDxV93Ixhy2qgr6153oumWdQT_LHBoIaI1YoNxXIkmFApG5XCLbiY1-lAMwvXsvsUEA
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate, zstd
+      authorization:
+      - REDACTED
+      connection:
+      - keep-alive
+      content-length:
+      - '866'
+      content-type:
+      - application/x-www-form-urlencoded
+      host:
+      - localhost:44330
+      user-agent:
+      - ce-cli/2026.11.30.13.dev0+gf2226fb1a.d20261202
+    method: POST
+    uri: https://localhost:44330/iir-api/saveChallengeToken
+  response:
+    body:
+      string: '{"ChallengeId":"267dcc70-ee78-4001-8418-c4065ab19dae","Ctid":"ce-a4041983-b1ae-4ad4-a43d-284a5b4b2d73","Token":"eyJhbGciOiJSUzI1NiIsImtpZCI6ImRpZDp3ZWI6c2FuZGJveC5jcmVkZW50aWFsZW5naW5lLm9yZyNrZXktMSIsInR5cCI6IkpXVCJ9.eyJkaWQiOiJkaWQ6d2ViOnNhbmRib3guY3JlZGVudGlhbGVuZ2luZS5vcmcja2V5LTEiLCJjaGFsbGVuZ2UiOiIyNjdkY2M3MC1lZTc4LTQwMDEtODQxOC1jNDA2NWFiMTlkYWUiLCJhdWQiOiJodHRwczovL2lzc3VlcnJlZ2lzdHJ5LmNyZWRlbnRpYWxlbmdpbmUub3JnIiwiaWF0IjoxNzk2MTc1MjYzLCJleHAiOjE3OTYyNjE2NjMsImN0aWQiOiJjZS1hNDA0MTk4My1iMWFlLTRhZDQtYTQzZC0yODRhNWI0YjJkNzMifQ.osapf3vP_aqi_ZrUz8KeW-BJCc_b-4Yepv0FVR1zf0PYzIPBlkTjQR-N5JV4zR0TTkzcdfswq2vCOvrhzus6XZ5mRUS3-E8IuFJUE9vbKBsba2C8cJZwRWAEa2Gd3uBMxhheRG4Gu5nHPu7bwRxBrZ1x66NGEmYhZZnKfbi5LLgOaxiOCzFFTud8m47wRAs02HsisUAz49ewdfSeZ1RL87cjVVRBLZNW1VnJoX0CmFxewPHpoPLbkT6qvs1h1972JMai0eIbhwyqpMzdYlOlDxV93Ixhy2qgr6153oumWdQT_LHBoIaI1YoNxXIkmFApG5XCLbiY1-lAMwvXsvsUEA","IsTokenVerified":true,"CreatedDate":"2026-12-02T01:34:23.9855842+00:00"}'
+    headers:
+      access-control-expose-headers:
+      - Request-Context
+      content-length:
+      - '953'
+      content-type:
+      - application/json; charset=utf-8
+      date:
+      - Wed, 02 Dec 2026 01:34:23 GMT
+      request-context:
+      - appId=cid-v1:3de5a21a-3b87-4008-b83b-c667a37cd396
+      server:
+      - Microsoft-IIS/10.0
+      x-powered-by:
+      - ASP.NET
+      x-sourcefiles:
+      - =?UTF-8?B?QzpcVXNlcnNcU25laGFFZHVsYVxzb3VyY2VccmVwb3NcQ3JlZGVudGlhbEVuZ2luZVxQdWJsaXNoZXJcRGlyZWN0b3J5XGlpci1hcGlcc2F2ZUNoYWxsZW5nZVRva2Vu?=
+    status:
+      code: 200
+      message: OK
+version: 1
