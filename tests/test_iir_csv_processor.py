@@ -559,6 +559,7 @@ def test_real_signing_wrong_rsa_key_fails_verification(
     assert errors[0]["Error"].startswith("JWT signing failed:")
     assert errors[0]["Algorithm"] == "RS256"
 
+
 @pytest.mark.parametrize(
     "failure,result",
     [

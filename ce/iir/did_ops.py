@@ -209,11 +209,11 @@ def validate_did_key_prefix(did: str, algorithm: str) -> tuple[bool, str]:
 
     key_type, expected = entry
     if expected != algorithm:
-        return (
-            False,
+        message = (
             f"algorithm mismatch: did:key holds an {key_type} key (use {expected}) "
-            f"but CSV declares '{algorithm}'",
+            f"but CSV declares '{algorithm}'"
         )
+        return False, message
     return True, ""
 
 
