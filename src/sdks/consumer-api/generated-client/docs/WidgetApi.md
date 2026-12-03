@@ -8,7 +8,7 @@ Method | HTTP request | Description
 
 
 # **widget_get_widget_by_id_or_alias**
-> WidgetConfigurationDto widget_get_widget_by_id_or_alias(widget_identifier)
+> WidgetConfigurationDto widget_get_widget_by_id_or_alias(widget_identifier, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Fetch widget configuration by widget identifier.
 
@@ -30,7 +30,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -45,20 +47,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.WidgetApi(api_client)
-    widget_identifier = "widget_identifier_example"  # str |
+    widget_identifier = 'widget_identifier_example' # str | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Fetch widget configuration by widget identifier.
-        api_response = await api_instance.widget_get_widget_by_id_or_alias(
-            widget_identifier
-        )
+        api_response = await api_instance.widget_get_widget_by_id_or_alias(widget_identifier, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of WidgetApi->widget_get_widget_by_id_or_alias:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling WidgetApi->widget_get_widget_by_id_or_alias: %s\n"
-            % e
-        )
+        print("Exception when calling WidgetApi->widget_get_widget_by_id_or_alias: %s\n" % e)
 ```
 
 
@@ -69,6 +68,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **widget_identifier** | **str**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 

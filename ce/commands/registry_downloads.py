@@ -73,11 +73,22 @@ def show_registry(ctx, date_or_latest):
 )
 @target_location_option
 @click.pass_context
-def get_registry(ctx, date_or_latest, target_location, urls, classes, class_names):
-    """Download Registry export archives to disk."""
+def get_registry(
+    ctx,
+    date_or_latest,
+    target_location,
+    urls,
+    classes,
+    class_names,
+):
+    """Download Registry export archives to disk for your selected organization.
+
+    Select one first with ce accounts set --organization-ctid <ctid>.
+    """
     if sum(map(bool, (urls, classes, class_names))) != 1:
         raise click.UsageError(
-            "Specify exactly one of --url, --class or --class-name. Use downloads show to find links and classes."
+            "Specify exactly one of --url, --class or --class-name. "
+            "Use downloads show to find links and classes."
         )
     execute(
         ctx,

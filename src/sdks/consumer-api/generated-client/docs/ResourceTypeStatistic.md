@@ -27,9 +27,7 @@ print(ResourceTypeStatistic.to_json())
 # convert the object into a dict
 resource_type_statistic_dict = resource_type_statistic_instance.to_dict()
 # create an instance of ResourceTypeStatistic from a dict
-resource_type_statistic_from_dict = ResourceTypeStatistic.from_dict(
-    resource_type_statistic_dict
-)
+resource_type_statistic_from_dict = ResourceTypeStatistic.from_dict(resource_type_statistic_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

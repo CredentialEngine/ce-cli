@@ -11,9 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from consumer_api_client.models.create_search_export_request import (
-    CreateSearchExportRequest,
-)
+from consumer_api_client.models.create_search_export_request import CreateSearchExportRequest
 
 # TODO update the JSON string below
 json = "{}"
@@ -25,9 +23,7 @@ print(CreateSearchExportRequest.to_json())
 # convert the object into a dict
 create_search_export_request_dict = create_search_export_request_instance.to_dict()
 # create an instance of CreateSearchExportRequest from a dict
-create_search_export_request_from_dict = CreateSearchExportRequest.from_dict(
-    create_search_export_request_dict
-)
+create_search_export_request_from_dict = CreateSearchExportRequest.from_dict(create_search_export_request_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

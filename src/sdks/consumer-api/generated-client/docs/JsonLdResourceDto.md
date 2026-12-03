@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**properties** | **Dict[str, Optional[object]]** |  | [optional] 
+**properties** | **Dict[str, object]** |  | [optional] 
 
 ## Example
 

@@ -12,7 +12,7 @@ Method | HTTP request | Description
 
 
 # **export_create_search_export**
-> export_create_search_export(create_search_export_request=create_search_export_request)
+> export_create_search_export(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, create_search_export_request=create_search_export_request)
 
 Create a Registry search export.
 
@@ -25,15 +25,15 @@ Starts an asynchronous export job for Registry resources matching the submitted 
 
 ```python
 import consumer_api_client
-from consumer_api_client.models.create_search_export_request import (
-    CreateSearchExportRequest,
-)
+from consumer_api_client.models.create_search_export_request import CreateSearchExportRequest
 from consumer_api_client.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -48,15 +48,13 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    create_search_export_request = (
-        consumer_api_client.CreateSearchExportRequest()
-    )  # CreateSearchExportRequest |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
+    create_search_export_request = consumer_api_client.CreateSearchExportRequest() # CreateSearchExportRequest |  (optional)
 
     try:
         # Create a Registry search export.
-        await api_instance.export_create_search_export(
-            create_search_export_request=create_search_export_request
-        )
+        await api_instance.export_create_search_export(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, create_search_export_request=create_search_export_request)
     except Exception as e:
         print("Exception when calling ExportApi->export_create_search_export: %s\n" % e)
 ```
@@ -68,6 +66,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
  **create_search_export_request** | [**CreateSearchExportRequest**](CreateSearchExportRequest.md)|  | [optional] 
 
 ### Return type
@@ -94,7 +94,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_download**
-> export_download(nonce, file_name)
+> export_download(nonce, file_name, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Redeem a one-time Registry export download URL.
 
@@ -112,7 +112,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -127,12 +129,14 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    nonce = "nonce_example"  # str |
-    file_name = "file_name_example"  # str |
+    nonce = 'nonce_example' # str | 
+    file_name = 'file_name_example' # str | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Redeem a one-time Registry export download URL.
-        await api_instance.export_download(nonce, file_name)
+        await api_instance.export_download(nonce, file_name, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
     except Exception as e:
         print("Exception when calling ExportApi->export_download: %s\n" % e)
 ```
@@ -146,6 +150,8 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **nonce** | **str**|  | 
  **file_name** | **str**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -170,7 +176,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_get_downloads**
-> ExportDownloadsResponseDto export_get_downloads(date_or_latest)
+> ExportDownloadsResponseDto export_get_downloads(date_or_latest, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Get Registry export downloads.
 
@@ -183,15 +189,15 @@ Returns the latest completed Registry export, or the newest completed export on 
 
 ```python
 import consumer_api_client
-from consumer_api_client.models.export_downloads_response_dto import (
-    ExportDownloadsResponseDto,
-)
+from consumer_api_client.models.export_downloads_response_dto import ExportDownloadsResponseDto
 from consumer_api_client.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -206,11 +212,13 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    date_or_latest = "latest"  # str |  (default to 'latest')
+    date_or_latest = 'latest' # str |  (default to 'latest')
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Get Registry export downloads.
-        api_response = await api_instance.export_get_downloads(date_or_latest)
+        api_response = await api_instance.export_get_downloads(date_or_latest, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of ExportApi->export_get_downloads:\n")
         pprint(api_response)
     except Exception as e:
@@ -225,6 +233,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **date_or_latest** | **str**|  | [default to &#39;latest&#39;]
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -250,7 +260,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_get_search_export**
-> export_get_search_export(job_id)
+> export_get_search_export(job_id, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Get Registry search export status.
 
@@ -268,7 +278,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -283,11 +295,13 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    job_id = "job_id_example"  # str |
+    job_id = 'job_id_example' # str | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Get Registry search export status.
-        await api_instance.export_get_search_export(job_id)
+        await api_instance.export_get_search_export(job_id, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
     except Exception as e:
         print("Exception when calling ExportApi->export_get_search_export: %s\n" % e)
 ```
@@ -300,6 +314,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **job_id** | **str**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -325,7 +341,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_get_search_export_downloads**
-> List[ExportFileDto] export_get_search_export_downloads(job_id)
+> List[ExportFileDto] export_get_search_export_downloads(job_id, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Get Registry search export downloads.
 
@@ -344,7 +360,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -359,18 +377,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    job_id = "job_id_example"  # str |
+    job_id = 'job_id_example' # str | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Get Registry search export downloads.
-        api_response = await api_instance.export_get_search_export_downloads(job_id)
+        api_response = await api_instance.export_get_search_export_downloads(job_id, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of ExportApi->export_get_search_export_downloads:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ExportApi->export_get_search_export_downloads: %s\n"
-            % e
-        )
+        print("Exception when calling ExportApi->export_get_search_export_downloads: %s\n" % e)
 ```
 
 
@@ -381,6 +398,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **job_id** | **str**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
