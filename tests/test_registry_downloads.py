@@ -341,6 +341,7 @@ def test_download_rejects_bad_redemption(tmp_path, response, match):
     assert response.is_closed
     assert not list(tmp_path.iterdir())
 
+
 @pytest.fixture
 def config_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "CONFIG_DIR", tmp_path / "config")
