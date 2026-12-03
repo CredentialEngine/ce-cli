@@ -20,6 +20,7 @@ import httpx2
 import pytest
 from click.testing import CliRunner
 
+from ce.account.selected_org import SelectedOrg, load_selected_org, save_selected_org
 from ce.auth import token_manager
 from ce.auth.device_flow import (
     AccessDeniedError,
@@ -772,3 +773,54 @@ def test_device_client_rejection_identifies_configuration(config_dir, keycloak):
     assert result.exit_code == 1
     assert "ce-cli" in result.output
     assert "CE-Dev" in result.output
+
+
+ORG_CTID = "ce-00000003-0000-0000-0000-000000000000"
+
+
+def test_whoami_shows_the_selected_organization(
+    config_dir: Path, keycloak: FakeKeycloak
+) -> None:
+    settings.save_tokens(stored(), "dev")
+    save_selected_org("dev", SelectedOrg("user-1", ORG_CTID, "Org 03"))
+
+    result = run(account_show)
+
+    assert "Organization:" in result.output
+    assert f"Org 03 ({ORG_CTID})" in result.output
+
+
+def test_whoami_says_how_to_select_an_organization(
+    config_dir: Path, keycloak: FakeKeycloak
+) -> None:
+    settings.save_tokens(stored(), "dev")
+
+    result = run(account_show)
+
+    assert "ce accounts set --organization-ctid <ctid>" in result.output
+
+
+def test_whoami_ignores_an_organization_selected_by_another_user(
+    config_dir: Path, keycloak: FakeKeycloak
+) -> None:
+    settings.save_tokens(stored(), "dev")
+    save_selected_org("dev", SelectedOrg("someone-else", ORG_CTID, "Org 03"))
+
+    result = run(account_show)
+
+    assert "Org 03" not in result.output
+    assert "ce accounts set --organization-ctid <ctid>" in result.output
+
+
+def test_logout_clears_the_selected_organization_for_that_environment_only(
+    config_dir: Path, keycloak: FakeKeycloak
+) -> None:
+    settings.save_tokens(stored(), "dev")
+    save_selected_org("dev", SelectedOrg("user-1", ORG_CTID, "Org 03"))
+    save_selected_org("test", SelectedOrg("user-1", ORG_CTID, "Org 03"))
+
+    run(logout, "--yes")
+
+    assert not load_selected_org("dev", "user-1").is_set
+    assert load_selected_org("test", "user-1").is_set
+    assert (config_dir / "org-test.json").exists()

@@ -10,7 +10,7 @@ except ImportError:
 import click
 
 from ce import __version__
-from ce.commands.auth import account_show, login, logout
+from ce.commands.auth import account_show, auth_group, login, logout
 from ce.commands.env import env_group
 from ce.commands.iir import iir_group
 from ce.commands.logging import logging_group
@@ -63,6 +63,7 @@ def cli(ctx: click.Context) -> None:
 cli.add_command(login, name="login")  # ce login
 cli.add_command(logout, name="logout")  # ce logout
 cli.add_command(account_show, name="whoami")  # ce whoami
+cli.add_command(auth_group)  # ce accounts ...
 
 # Command groups
 cli.add_command(env_group)  # ce env list / use / show

@@ -13,7 +13,7 @@ Method | HTTP request | Description
 
 
 # **resource_get_inverse_relationships_by_ctid**
-> List[ResourceIdDto] resource_get_inverse_relationships_by_ctid(source_url=source_url)
+> List[ResourceIdDto] resource_get_inverse_relationships_by_ctid(source_url=source_url, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Fetch inverse relations for a resource
 
@@ -33,7 +33,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -48,22 +50,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    source_url = "source_url_example"  # str |  (optional)
+    source_url = 'source_url_example' # str |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Fetch inverse relations for a resource
-        api_response = await api_instance.resource_get_inverse_relationships_by_ctid(
-            source_url=source_url
-        )
-        print(
-            "The response of ResourceApi->resource_get_inverse_relationships_by_ctid:\n"
-        )
+        api_response = await api_instance.resource_get_inverse_relationships_by_ctid(source_url=source_url, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
+        print("The response of ResourceApi->resource_get_inverse_relationships_by_ctid:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_inverse_relationships_by_ctid: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_inverse_relationships_by_ctid: %s\n" % e)
 ```
 
 
@@ -74,6 +71,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **source_url** | **str**|  | [optional] 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -99,7 +98,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **resource_get_resource_by_bnode_guid**
-> JsonLdResourceDto resource_get_resource_by_bnode_guid(guid)
+> JsonLdResourceDto resource_get_resource_by_bnode_guid(guid, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Fetch resource data for a bnode.
 
@@ -120,7 +119,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -135,18 +136,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    guid = UUID("38400000-8cf0-11bd-b23e-10b96e4ef00d")  # UUID |
+    guid = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Fetch resource data for a bnode.
-        api_response = await api_instance.resource_get_resource_by_bnode_guid(guid)
+        api_response = await api_instance.resource_get_resource_by_bnode_guid(guid, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of ResourceApi->resource_get_resource_by_bnode_guid:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_resource_by_bnode_guid: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_resource_by_bnode_guid: %s\n" % e)
 ```
 
 
@@ -157,6 +157,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **guid** | **UUID**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -181,7 +183,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **resource_get_resource_by_ctid**
-> JsonLdResourceDto resource_get_resource_by_ctid(ctid)
+> JsonLdResourceDto resource_get_resource_by_ctid(ctid, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Fetch a resource by providing its CTID.
 
@@ -203,7 +205,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -218,18 +222,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    ctid = "ce-00000000-0000-0000-0000-000000000000"  # str |
+    ctid = 'ce-00000000-0000-0000-0000-000000000000' # str | 
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Fetch a resource by providing its CTID.
-        api_response = await api_instance.resource_get_resource_by_ctid(ctid)
+        api_response = await api_instance.resource_get_resource_by_ctid(ctid, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of ResourceApi->resource_get_resource_by_ctid:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_resource_by_ctid: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_resource_by_ctid: %s\n" % e)
 ```
 
 
@@ -240,6 +243,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **ctid** | **str**|  | 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -264,7 +269,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **resource_get_resource_statistics**
-> List[ResourceTypeStatistic] resource_get_resource_statistics(types=types)
+> List[ResourceTypeStatistic] resource_get_resource_statistics(types=types, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
 
 Fetch statistics about the different classes in the registry.
 
@@ -285,7 +290,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -300,18 +307,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    types = ["types_example"]  # List[str] |  (optional)
+    types = ['types_example'] # List[str] |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
 
     try:
         # Fetch statistics about the different classes in the registry.
-        api_response = await api_instance.resource_get_resource_statistics(types=types)
+        api_response = await api_instance.resource_get_resource_statistics(types=types, x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id)
         print("The response of ResourceApi->resource_get_resource_statistics:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_resource_statistics: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_resource_statistics: %s\n" % e)
 ```
 
 
@@ -322,6 +328,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **types** | [**List[str]**](str.md)|  | [optional] 
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
 
 ### Return type
 
@@ -346,7 +354,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **resource_get_resources_by_bnode_guid_list**
-> List[JsonLdResourceDto] resource_get_resources_by_bnode_guid_list(request_body=request_body)
+> List[JsonLdResourceDto] resource_get_resources_by_bnode_guid_list(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, request_body=request_body)
 
 Provide a list of bnode URIs and retrieve all the resources.
 
@@ -371,7 +379,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -386,22 +396,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    request_body = None  # List[UUID] |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
+    request_body = None # List[UUID] |  (optional)
 
     try:
         # Provide a list of bnode URIs and retrieve all the resources.
-        api_response = await api_instance.resource_get_resources_by_bnode_guid_list(
-            request_body=request_body
-        )
-        print(
-            "The response of ResourceApi->resource_get_resources_by_bnode_guid_list:\n"
-        )
+        api_response = await api_instance.resource_get_resources_by_bnode_guid_list(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, request_body=request_body)
+        print("The response of ResourceApi->resource_get_resources_by_bnode_guid_list:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_resources_by_bnode_guid_list: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_resources_by_bnode_guid_list: %s\n" % e)
 ```
 
 
@@ -411,6 +416,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
  **request_body** | [**List[UUID]**](UUID.md)|  | [optional] 
 
 ### Return type
@@ -437,7 +444,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **resource_get_resources_by_ctid_list**
-> List[JsonLdResourceDto] resource_get_resources_by_ctid_list(request_body=request_body)
+> List[JsonLdResourceDto] resource_get_resources_by_ctid_list(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, request_body=request_body)
 
 Provide a list of CTIDs and retrieve all the resources.
 
@@ -462,7 +469,9 @@ from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -477,20 +486,17 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ResourceApi(api_client)
-    request_body = ["request_body_example"]  # List[str] |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
+    request_body = ['request_body_example'] # List[str] |  (optional)
 
     try:
         # Provide a list of CTIDs and retrieve all the resources.
-        api_response = await api_instance.resource_get_resources_by_ctid_list(
-            request_body=request_body
-        )
+        api_response = await api_instance.resource_get_resources_by_ctid_list(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, request_body=request_body)
         print("The response of ResourceApi->resource_get_resources_by_ctid_list:\n")
         pprint(api_response)
     except Exception as e:
-        print(
-            "Exception when calling ResourceApi->resource_get_resources_by_ctid_list: %s\n"
-            % e
-        )
+        print("Exception when calling ResourceApi->resource_get_resources_by_ctid_list: %s\n" % e)
 ```
 
 
@@ -500,6 +506,8 @@ async with consumer_api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+ **x_organization_ctid** | **str**| Organization CTID. Optional. does not grant authorization. | [optional] 
+ **x_tenant_id** | **UUID**| Tenant identifier. Defaults to the configured default tenant. | [optional] [default to &#39;7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41&#39;]
  **request_body** | [**List[str]**](str.md)|  | [optional] 
 
 ### Return type

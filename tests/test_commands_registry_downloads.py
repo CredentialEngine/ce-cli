@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import pytest
 from click.testing import CliRunner
 
@@ -117,3 +119,23 @@ def test_get_requires_explicit_selection(monkeypatch):
     )
     assert result.exit_code == 0
     assert calls[-1]["urls"] == ("a", "b")
+
+
+def test_registry_get_has_no_org_ctid_option(monkeypatch):
+    monkeypatch.setattr("ce.commands.registry_downloads.execute", Mock())
+    runner = CliRunner()
+
+    result = runner.invoke(
+        registry_group,
+        ["downloads", "get", "--org-ctid", "ce-x", "--class-name", "full"],
+    )
+
+    assert result.exit_code == 2
+    assert "No such option" in result.output
+
+
+def test_registry_get_help_explains_how_to_select_an_org():
+    result = CliRunner().invoke(registry_group, ["downloads", "get", "--help"])
+
+    assert result.exit_code == 0
+    assert "ce accounts set --organization-ctid" in result.output

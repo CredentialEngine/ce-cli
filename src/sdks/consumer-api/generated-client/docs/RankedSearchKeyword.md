@@ -23,9 +23,7 @@ print(RankedSearchKeyword.to_json())
 # convert the object into a dict
 ranked_search_keyword_dict = ranked_search_keyword_instance.to_dict()
 # create an instance of RankedSearchKeyword from a dict
-ranked_search_keyword_from_dict = RankedSearchKeyword.from_dict(
-    ranked_search_keyword_dict
-)
+ranked_search_keyword_from_dict = RankedSearchKeyword.from_dict(ranked_search_keyword_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

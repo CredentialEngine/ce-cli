@@ -15,9 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```python
-from consumer_api_client.models.export_downloads_response_dto import (
-    ExportDownloadsResponseDto,
-)
+from consumer_api_client.models.export_downloads_response_dto import ExportDownloadsResponseDto
 
 # TODO update the JSON string below
 json = "{}"
@@ -29,9 +27,7 @@ print(ExportDownloadsResponseDto.to_json())
 # convert the object into a dict
 export_downloads_response_dto_dict = export_downloads_response_dto_instance.to_dict()
 # create an instance of ExportDownloadsResponseDto from a dict
-export_downloads_response_dto_from_dict = ExportDownloadsResponseDto.from_dict(
-    export_downloads_response_dto_dict
-)
+export_downloads_response_dto_from_dict = ExportDownloadsResponseDto.from_dict(export_downloads_response_dto_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

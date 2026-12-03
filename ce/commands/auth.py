@@ -1,4 +1,7 @@
-"""Auth commands: ce login, ce logout, ce whoami."""
+"""Account commands: ce accounts login / logout / show / organizations / set.
+
+login, logout and show are also available as ce login, ce logout and ce whoami.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ from ce.auth.token_manager import (
     login_required_message,
     resolve_access_token,
 )
+from ce.commands.account_orgs import organizations_group, set_organization
 from ce.config.context import get_current_environment, load_cli_config
 from ce.config.settings import delete_tokens, load_tokens, save_tokens
 from ce.utils.display import new_console, print_pairs
@@ -24,7 +28,7 @@ console = new_console()
 err_console = new_console(stderr=True)
 
 
-@click.group("account")
+@click.group("accounts")
 def auth_group() -> None:
     """Manage Credential Engine account and authentication."""
 
@@ -70,9 +74,9 @@ def login(env_name: str | None) -> None:
     if session.access_token:
         console.print(
             f"Already signed in to {active_name} "
-            f"({env.label}). Run ce account show for details."
+            f"({env.label}). Run ce whoami for details."
         )
-        console.print("  To switch accounts, run ce account logout first.")
+        console.print("  To switch accounts, run ce logout first.")
         return
 
     if session.reason in (UNREACHABLE, CLIENT_CONFIGURATION):
@@ -141,7 +145,7 @@ def login(env_name: str | None) -> None:
     console.print()
 
 
-# ce account logout
+# ce accounts logout (alias: ce logout)
 
 
 @click.command("logout")
@@ -171,10 +175,14 @@ def logout(yes: bool) -> None:
             )
 
     delete_tokens()
+    if result:
+        from ce.account.selected_org import delete_selected_org
+
+        delete_selected_org(result[0])
     console.print("Signed out successfully.")
 
 
-# ce account show
+# ce accounts show (alias: ce whoami)
 
 
 @click.command("show")
@@ -211,6 +219,14 @@ def account_show() -> None:
         err_console.print(f"Error fetching account info: {exc}")
         return
 
+    from ce.account.selected_org import load_selected_org
+
+    selected = load_selected_org(active_name, str(userinfo.get("sub", "")))
+    if selected.is_set:
+        organization = f"{selected.name or '-'} ({selected.ctid})"
+    else:
+        organization = "- (run ce accounts set --organization-ctid <ctid>)"
+
     rows = [
         ("Environment", f"{active_name} ({env.label})"),
         ("API endpoint base", env.publisher_base),
@@ -218,6 +234,7 @@ def account_show() -> None:
         ("Username", userinfo.get("preferred_username", "-")),
         ("Email", userinfo.get("email", "-")),
         ("UserId", userinfo.get("sub", "-")),
+        ("Organization", organization),
     ]
     if tokens.scope:
         rows.append(("Scopes", tokens.scope))
@@ -237,3 +254,5 @@ def account_show() -> None:
 auth_group.add_command(login)
 auth_group.add_command(logout)
 auth_group.add_command(account_show)
+auth_group.add_command(organizations_group)
+auth_group.add_command(set_organization)
