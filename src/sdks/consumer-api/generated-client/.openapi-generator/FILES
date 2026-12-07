@@ -93,8 +93,4 @@ setup.cfg
 setup.py
 test-requirements.txt
 test/__init__.py
-test/test_feedback_api.py
-test/test_feedback_response_dto.py
-test/test_schema_term_details.py
-test/test_schema_term_details_response.py
 tox.ini
