@@ -21,6 +21,7 @@ from consumer_api_client.exceptions import ApiException
 from ce.auth.api_session import require_api_token
 from ce.config.context import require_environment
 from ce.registry.api import AuthenticatedApi
+from ce.utils.display import format_count, print_table
 from ce.utils.download_progress import DownloadProgress, content_length
 from ce.utils.user_agent import USER_AGENT
 
@@ -86,7 +87,12 @@ def download_parts(base: str, url: str, expected_name: str) -> tuple[str, str]:
 
 
 async def download_archive(
-    api: ExportApi, base: str, archive: Archive, path: Path, overwrite: bool
+    api: ExportApi,
+    base: str,
+    archive: Archive,
+    path: Path,
+    overwrite: bool,
+    org: dict,
 ) -> None:
     if path.exists() and not overwrite:
         raise click.ClickException(f"File already exists: {path}.")
@@ -94,7 +100,7 @@ async def download_archive(
         raise click.ClickException(f"No download URL available for {archive.name}.")
     nonce, name = download_parts(base, archive.url, archive.name)
     response = await api.export_download_without_preload_content(
-        nonce, name, _request_timeout=60.0
+        nonce, name, **org, _request_timeout=60.0
     )
     try:
         if response.status_code != 302:
@@ -206,7 +212,7 @@ def select_classes(manifest, classes, labels=None):
     return selected
 
 
-async def save_archives(api, base, archives, target_location):
+async def save_archives(api, base, archives, org, target_location):
     if not archives:
         raise click.ClickException("No archives available.")
     paths = [(a, target_location / safe_name(a.name)) for a in archives]
@@ -227,29 +233,7 @@ async def save_archives(api, base, archives, target_location):
         if path.exists():
             raise click.ClickException(f"File already exists: {path}.")
     for a, path in paths:
-        await download_archive(api, base, a, path, False)
-
-
-def print_table(headers, rows):
-    rows = [tuple(str(value) for value in row) for row in rows]
-    widths = [
-        max(len(h), *(len(row[i]) for row in rows)) if rows else len(h)
-        for i, h in enumerate(headers)
-    ]
-
-    def line(row):
-        return "  ".join(
-            value.ljust(width) for value, width in zip(row, widths)
-        ).rstrip()
-
-    click.echo(line(headers))
-    click.echo(line(tuple("-" * width for width in widths)))
-    for row in rows:
-        click.echo(line(row))
-
-
-def format_count(value):
-    return f"{value:,}" if value is not None else "-"
+        await download_archive(api, base, a, path, False, org)
 
 
 def show_registry_manifest(manifest, labels, base):
@@ -313,6 +297,50 @@ def show_archives(archives, base):
     )
 
 
+def org_header(org_ctid: str) -> dict:
+    if not org_ctid:
+        return {}
+    return {"x_organization_ctid": org_ctid}
+
+
+def _selected_org(token: str, env_name: str):
+    from ce.account.selected_org import load_selected_org
+    from ce.iir.did_ops import extract_user_id_from_token
+
+    try:
+        user_id = extract_user_id_from_token(token)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from None
+    return user_id, load_selected_org(env_name, user_id)
+
+
+def optional_org_ctid(token: str, env_name: str) -> str:
+    try:
+        _, selected = _selected_org(token, env_name)
+    except click.ClickException:
+        return ""
+    return selected.ctid
+
+
+def verify_download_permission(token: str, env_name: str, env) -> str:
+    from ce.account.orgs import DOWNLOAD_TASK, check_membership
+
+    user_id, selected = _selected_org(token, env_name)
+    if not selected.is_set:
+        raise click.UsageError(
+            "No organization selected. Run ce accounts set --organization-ctid <ctid>."
+        )
+
+    label = f"{selected.name or '-'} ({selected.ctid})"
+    if not check_membership(env, token, user_id, selected.ctid, DOWNLOAD_TASK):
+        raise click.ClickException(
+            f"{label} is not approved for downloads. "
+            "Run ce accounts organizations list to pick another organization."
+        )
+    click.echo(f"Using organization: {label}", err=True)
+    return selected.ctid
+
+
 def execute(ctx, operation, identifier, *, search=False, **options):
     urls = options.pop("urls", ())
     classes = options.pop("classes", ())
@@ -323,6 +351,10 @@ def execute(ctx, operation, identifier, *, search=False, **options):
         )
     env_name, env = require_environment()
     token = require_api_token(env_name)
+    if operation == "get" and not search:
+        org = org_header(verify_download_permission(token, env_name, env))
+    else:
+        org = org_header(optional_org_ctid(token, env_name))
     base = (env.consumer_api_base or "").rstrip("/")
     url = urlsplit(base)
     if (
@@ -342,13 +374,13 @@ def execute(ctx, operation, identifier, *, search=False, **options):
             api = AuthenticatedApi(ExportApi(client), config, env_name)
             if operation == "get" and urls:
                 await save_archives(
-                    api, base, archives_from_urls(base, urls), **options
+                    api, base, archives_from_urls(base, urls), org, **options
                 )
                 return
             if search and operation == "show":
                 # Swagger does not declare the 200 response body; use SDK raw response.
                 response = await api.export_get_search_export_without_preload_content(
-                    identifier, _request_timeout=60.0
+                    identifier, **org, _request_timeout=60.0
                 )
                 try:
                     if response.status_code == 401:
@@ -363,7 +395,7 @@ def execute(ctx, operation, identifier, *, search=False, **options):
                     await response.aclose()
                 if status.get("status", "").casefold() == "completed":
                     result = await api.export_get_search_export_downloads(
-                        identifier, _request_timeout=60.0
+                        identifier, **org, _request_timeout=60.0
                     )
                     status["files"] = [
                         {"fileName": a.file_name, "downloadUrl": str(a.download_url)}
@@ -375,7 +407,7 @@ def execute(ctx, operation, identifier, *, search=False, **options):
                 raise click.UsageError("Unsupported search download operation.")
             else:
                 result = await api.export_get_downloads(
-                    identifier, _request_timeout=60.0
+                    identifier, **org, _request_timeout=60.0
                 )
                 if operation == "show" or classes:
                     terms = sorted(
@@ -402,7 +434,7 @@ def execute(ctx, operation, identifier, *, search=False, **options):
                 archives = select_classes(
                     result, classes or class_names, labels if classes else None
                 )
-            await save_archives(api, base, archives, **options)
+            await save_archives(api, base, archives, org, **options)
 
     try:
         asyncio.run(run(token))

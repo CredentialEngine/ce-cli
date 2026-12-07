@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
+import click
 from rich.console import Console
 from rich.table import Table
 
@@ -41,3 +42,25 @@ def print_pairs(console: Console, pairs: Iterable[tuple[str, str]]) -> None:
     width = max(len(key) for key, _ in rows) + 1
     for key, value in rows:
         console.print(f"{(key + ':').ljust(width)}  {value}", soft_wrap=True)
+
+
+def print_table(headers, rows):
+    rows = [tuple(str(value) for value in row) for row in rows]
+    widths = [
+        max(len(h), *(len(row[i]) for row in rows)) if rows else len(h)
+        for i, h in enumerate(headers)
+    ]
+
+    def line(row):
+        return "  ".join(
+            value.ljust(width) for value, width in zip(row, widths)
+        ).rstrip()
+
+    click.echo(line(headers))
+    click.echo(line(tuple("-" * width for width in widths)))
+    for row in rows:
+        click.echo(line(row))
+
+
+def format_count(value):
+    return f"{value:,}" if value is not None else "-"

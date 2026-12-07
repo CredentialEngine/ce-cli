@@ -104,11 +104,15 @@ ce env list
 ce env use dev
 ce login
 ce whoami
+
+# Before downloading Registry exports, select the organization you download for
+ce accounts organizations list
+ce accounts set --organization-ctid ce-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
 ## Command reference
 
-### Account (`ce`)
+### Account (`ce accounts`)
 
 | Command     | Description                               |
 | ----------- | ----------------------------------------- |
@@ -386,16 +390,32 @@ The `ce registry` commands use the Consumer API. Its base URL (`consumer_api_bas
 
 The `credentialengineregistry.org` domain is used for resource and graph references, not as the Consumer API base URL.
 
-```text
-ce env use dev
-ce login
-ce registry downloads show --version 2026-11-25
-ce registry downloads get --version latest --class-name full --target-location ./exports
-ce registry downloads get --class-name ceterms:Credential --class-name ceterms:Organization
-ce registry downloads get --url "DOWNLOAD_URL"
-ce registry downloads search show JOB_ID
-ce registry downloads search get --url "DOWNLOAD_URL" --target-location ./exports
-```
+#### Steps
+
+1. **Pick an environment and sign in.**
+   ```text
+   ce env use dev
+   ce login
+   ```
+2. **Select the organization you download for.** Registry `get` downloads only for an organization that is approved
+   for offline downloads. You only need to do this once per environment.
+   ```text
+   ce accounts organizations list
+   ce accounts set --organization-ctid ce-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   ce whoami                                   # shows the selected organization
+   ```
+3. **See what is available, then download.**
+   ```text
+   ce registry downloads show --version 2026-11-25
+   ce registry downloads get --version latest --class-name full --target-location ./exports
+   ce registry downloads get --class-name ceterms:Credential --class-name ceterms:Organization
+   ce registry downloads get --url "DOWNLOAD_URL"
+   ```
+4. **Search exports** use the same organization when one is selected, but do not need one.
+   ```text
+   ce registry downloads search show JOB_ID
+   ce registry downloads search get --url "DOWNLOAD_URL" --target-location ./exports
+   ```
 
 Registry `show` and `get` accept `--version latest` (the default) or
 `--version YYYY-MM-DD`.
@@ -440,7 +460,7 @@ ce registry search --query nursing --type ceterms:Credential --view Summary
 ce registry search export --query nursing --type ceterms:Credential
 ce registry downloads search show JOB_ID
 ce registry downloads search get --url "DOWNLOAD_URL"
-ce registry downloads get --class "All Registry Data"
+ce registry downloads get --class "All Registry Data"     # needs a selected organization
 ce registry downloads get --class-name ceterms:Credential
 ```
 

@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -9,9 +10,21 @@ import httpx2
 import pytest
 from consumer_api_client.exceptions import ApiException
 
+from ce.account import orgs
+from ce.account.selected_org import SelectedOrg, save_selected_org
+from ce.config import settings
 from ce.registry import downloads
 
 pytestmark = pytest.mark.unit
+
+ORG_CTID = "ce-00000003-0000-0000-0000-000000000000"
+ORG = {"x_organization_ctid": ORG_CTID}
+USER_ID = "11111111-2222-3333-4444-555555555555"
+
+
+def make_token(user_id: str = USER_ID) -> str:
+    payload = base64.urlsafe_b64encode(json.dumps({"sub": user_id}).encode())
+    return f"header.{payload.decode().rstrip('=')}.signature"
 
 
 @pytest.mark.parametrize(
@@ -62,12 +75,18 @@ def test_stream_without_api_token(monkeypatch, tmp_path):
     archive = downloads.Archive("a.zip", "https://api.example/exports/files/n/a.zip")
     path = tmp_path / "a.zip"
     asyncio.run(
-        downloads.download_archive(api, "https://api.example", archive, path, False)
+        downloads.download_archive(
+            api, "https://api.example", archive, path, False, ORG
+        )
     )
+    redeem = api.export_download_without_preload_content.await_args
+    assert redeem.kwargs["x_organization_ctid"] == ORG_CTID
     assert path.read_bytes() == b"archive bytes"
     with pytest.raises(click.ClickException, match="already exists"):
         asyncio.run(
-            downloads.download_archive(api, "https://api.example", archive, path, False)
+            downloads.download_archive(
+                api, "https://api.example", archive, path, False, ORG
+            )
         )
     assert api.export_download_without_preload_content.await_count == 1
 
@@ -249,8 +268,15 @@ def test_download_selection(registry_sdk, monkeypatch, tmp_path, options):
     api.schema_get_labels = AsyncMock(return_value={"ceterms:Credential": "Credential"})
     save = AsyncMock()
     monkeypatch.setattr(downloads, "save_archives", save)
+    monkeypatch.setattr(
+        downloads, "verify_download_permission", Mock(return_value=ORG_CTID)
+    )
     downloads.execute(None, "get", "latest", target_location=tmp_path, **options)
     assert save.await_args.args[2][0].url == URL
+    assert save.await_args.args[3] == ORG
+    if "urls" not in options:
+        listing = api.export_get_downloads.await_args
+        assert listing.kwargs["x_organization_ctid"] == ORG_CTID
     assert save.await_args.kwargs["target_location"] == tmp_path
     assert api.export_get_downloads.await_count == (0 if "urls" in options else 1)
     assert api.schema_get_labels.await_count == (1 if "classes" in options else 0)
@@ -274,13 +300,16 @@ def test_collision_paths(monkeypatch, tmp_path):
     save = AsyncMock()
     monkeypatch.setattr(downloads, "download_archive", save)
     archives = [downloads.Archive("a.zip", URL, folder) for folder in ("one", "two")]
-    asyncio.run(downloads.save_archives(None, BASE, archives, tmp_path))
+    asyncio.run(downloads.save_archives(None, BASE, archives, ORG, tmp_path))
     assert [c.args[3] for c in save.await_args_list] == [
         tmp_path / f / "a.zip" for f in ("one", "two")
     ]
+    assert all(c.args[5] == ORG for c in save.await_args_list)
     save.reset_mock()
     with pytest.raises(click.ClickException, match="Duplicate"):
-        asyncio.run(downloads.save_archives(None, BASE, archives[:1] * 2, tmp_path))
+        asyncio.run(
+            downloads.save_archives(None, BASE, archives[:1] * 2, ORG, tmp_path)
+        )
     save.assert_not_awaited()
 
 
@@ -301,8 +330,198 @@ def test_download_rejects_bad_redemption(tmp_path, response, match):
     with pytest.raises(click.ClickException, match=match):
         asyncio.run(
             downloads.download_archive(
-                api, BASE, downloads.Archive("a.zip", URL), tmp_path / "a.zip", False
+                api,
+                BASE,
+                downloads.Archive("a.zip", URL),
+                tmp_path / "a.zip",
+                False,
+                {},
             )
         )
     assert response.is_closed
     assert not list(tmp_path.iterdir())
+
+
+@pytest.fixture
+def config_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "CONFIG_DIR", tmp_path / "config")
+    return tmp_path / "config"
+
+
+def select_org(env_name="sandbox", user_id=USER_ID):
+    save_selected_org(env_name, SelectedOrg(user_id, ORG_CTID, "Org 03"))
+
+
+@pytest.mark.parametrize("ctid,expected", [(ORG_CTID, ORG), ("", {})])
+def test_org_header(ctid, expected):
+    assert downloads.org_header(ctid) == expected
+
+
+def test_permission_needs_a_selected_org(config_dir, monkeypatch):
+    membership = Mock()
+    monkeypatch.setattr(orgs, "check_membership", membership)
+
+    with pytest.raises(click.UsageError, match="No organization selected"):
+        downloads.verify_download_permission(make_token(), "sandbox", None)
+    membership.assert_not_called()
+
+
+def test_permission_ignores_an_org_selected_by_another_user(config_dir, monkeypatch):
+    select_org(user_id="99999999-2222-3333-4444-555555555555")
+    monkeypatch.setattr(orgs, "check_membership", Mock())
+
+    with pytest.raises(click.UsageError, match="No organization selected"):
+        downloads.verify_download_permission(make_token(), "sandbox", None)
+
+
+def test_permission_refuses_an_org_not_approved_for_downloads(config_dir, monkeypatch):
+    select_org()
+    env = SimpleNamespace(accounts_base="https://accounts.example")
+    membership = Mock(return_value=False)
+    monkeypatch.setattr(orgs, "check_membership", membership)
+
+    with pytest.raises(click.ClickException, match="not approved for downloads"):
+        downloads.verify_download_permission(make_token(), "sandbox", env)
+    membership.assert_called_once_with(
+        env, make_token(), USER_ID, ORG_CTID, orgs.DOWNLOAD_TASK
+    )
+
+
+def test_permission_returns_the_approved_org(config_dir, monkeypatch, capsys):
+    select_org()
+    monkeypatch.setattr(orgs, "check_membership", Mock(return_value=True))
+
+    assert (
+        downloads.verify_download_permission(make_token(), "sandbox", None) == ORG_CTID
+    )
+    assert f"Using organization: Org 03 ({ORG_CTID})" in capsys.readouterr().err
+
+
+def test_permission_rejects_a_token_without_a_user_id(config_dir):
+    with pytest.raises(click.ClickException, match="userId"):
+        downloads.verify_download_permission("not-a-jwt", "sandbox", None)
+
+
+@pytest.mark.parametrize("token", ["not-a-jwt", make_token()])
+def test_optional_org_is_empty_without_a_selection(config_dir, token):
+    assert downloads.optional_org_ctid(token, "sandbox") == ""
+
+
+def test_optional_org_is_the_selected_org(config_dir):
+    select_org()
+
+    assert downloads.optional_org_ctid(make_token(), "sandbox") == ORG_CTID
+
+
+def test_registry_get_without_a_selected_org_makes_no_api_call(
+    registry_sdk, config_dir, monkeypatch, tmp_path
+):
+    api, _ = registry_sdk
+    api.export_get_downloads = AsyncMock()
+    monkeypatch.setattr(downloads, "require_api_token", Mock(return_value=make_token()))
+
+    with pytest.raises(click.UsageError, match="No organization selected"):
+        downloads.execute(
+            None, "get", "latest", target_location=tmp_path, class_names=("full",)
+        )
+    api.export_get_downloads.assert_not_awaited()
+
+
+def test_search_get_does_not_check_permission(registry_sdk, monkeypatch, tmp_path):
+    verify = Mock()
+    save = AsyncMock()
+    monkeypatch.setattr(downloads, "verify_download_permission", verify)
+    monkeypatch.setattr(downloads, "save_archives", save)
+
+    downloads.execute(
+        None, "get", None, search=True, target_location=tmp_path, urls=(URL,)
+    )
+
+    verify.assert_not_called()
+    save.assert_awaited_once()
+
+
+@pytest.mark.parametrize("selected", [True, False])
+def test_registry_show_sends_the_selected_org(
+    registry_sdk, config_dir, monkeypatch, capsys, selected
+):
+    api, _ = registry_sdk
+    api.export_get_downloads = AsyncMock(return_value=manifest())
+    api.schema_get_labels = AsyncMock(return_value={})
+    monkeypatch.setattr(downloads, "require_api_token", Mock(return_value=make_token()))
+    if selected:
+        select_org()
+
+    downloads.execute(None, "show", "latest")
+
+    kwargs = api.export_get_downloads.await_args.kwargs
+    if selected:
+        assert kwargs["x_organization_ctid"] == ORG_CTID
+    else:
+        assert "x_organization_ctid" not in kwargs
+    assert "x_organization_ctid" not in api.schema_get_labels.await_args.kwargs
+
+
+@pytest.mark.parametrize("selected", [True, False])
+def test_search_show_sends_the_selected_org(
+    registry_sdk, config_dir, monkeypatch, capsys, selected
+):
+    api, _ = registry_sdk
+    api.export_get_search_export_without_preload_content = AsyncMock(
+        return_value=httpx2.Response(200, json={"status": "Completed"})
+    )
+    api.export_get_search_export_downloads = AsyncMock(return_value=[])
+    monkeypatch.setattr(downloads, "require_api_token", Mock(return_value=make_token()))
+    if selected:
+        select_org()
+
+    downloads.execute(None, "show", "job", search=True)
+
+    for call in (
+        api.export_get_search_export_without_preload_content,
+        api.export_get_search_export_downloads,
+    ):
+        kwargs = call.await_args.kwargs
+        if selected:
+            assert kwargs["x_organization_ctid"] == ORG_CTID
+        else:
+            assert "x_organization_ctid" not in kwargs
+
+
+@pytest.mark.parametrize("selected", [True, False])
+def test_search_get_sends_the_selected_org(
+    registry_sdk, config_dir, monkeypatch, tmp_path, selected
+):
+    save = AsyncMock()
+    monkeypatch.setattr(downloads, "save_archives", save)
+    monkeypatch.setattr(downloads, "require_api_token", Mock(return_value=make_token()))
+    if selected:
+        select_org()
+
+    downloads.execute(
+        None, "get", None, search=True, target_location=tmp_path, urls=(URL,)
+    )
+
+    assert save.await_args.args[3] == (ORG if selected else {})
+
+
+def test_no_org_never_sends_an_empty_header(tmp_path):
+    api = SimpleNamespace(
+        export_download_without_preload_content=AsyncMock(
+            return_value=httpx2.Response(410)
+        )
+    )
+
+    with pytest.raises(click.ClickException):
+        asyncio.run(
+            downloads.download_archive(
+                api,
+                BASE,
+                downloads.Archive("a.zip", URL),
+                tmp_path / "a.zip",
+                False,
+                {},
+            )
+        )
+    kwargs = api.export_download_without_preload_content.await_args.kwargs
+    assert "x_organization_ctid" not in kwargs

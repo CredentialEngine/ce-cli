@@ -6,6 +6,7 @@ README.md
 consumer_api_client/__init__.py
 consumer_api_client/api/__init__.py
 consumer_api_client/api/export_api.py
+consumer_api_client/api/feedback_api.py
 consumer_api_client/api/graph_api.py
 consumer_api_client/api/metadata_api.py
 consumer_api_client/api/resource_api.py
@@ -24,6 +25,7 @@ consumer_api_client/models/export_download_archive_dto.py
 consumer_api_client/models/export_download_folder_dto.py
 consumer_api_client/models/export_downloads_response_dto.py
 consumer_api_client/models/export_file_dto.py
+consumer_api_client/models/feedback_response_dto.py
 consumer_api_client/models/filter_model.py
 consumer_api_client/models/http_validation_problem_details.py
 consumer_api_client/models/json_ld_graph_dto.py
@@ -35,6 +37,8 @@ consumer_api_client/models/problem_details.py
 consumer_api_client/models/ranked_search_keyword.py
 consumer_api_client/models/resource_id_dto.py
 consumer_api_client/models/resource_type_statistic.py
+consumer_api_client/models/schema_term_details.py
+consumer_api_client/models/schema_term_details_response.py
 consumer_api_client/models/search_result_view.py
 consumer_api_client/models/search_total_dto.py
 consumer_api_client/models/suggestion_dto.py
@@ -52,6 +56,8 @@ docs/ExportDownloadArchiveDto.md
 docs/ExportDownloadFolderDto.md
 docs/ExportDownloadsResponseDto.md
 docs/ExportFileDto.md
+docs/FeedbackApi.md
+docs/FeedbackResponseDto.md
 docs/FilterModel.md
 docs/GraphApi.md
 docs/HttpValidationProblemDetails.md
@@ -67,6 +73,8 @@ docs/ResourceApi.md
 docs/ResourceIdDto.md
 docs/ResourceTypeStatistic.md
 docs/SchemaApi.md
+docs/SchemaTermDetails.md
+docs/SchemaTermDetailsResponse.md
 docs/SearchApi.md
 docs/SearchResultView.md
 docs/SearchTotalDto.md
@@ -85,4 +93,8 @@ setup.cfg
 setup.py
 test-requirements.txt
 test/__init__.py
+test/test_feedback_api.py
+test/test_feedback_response_dto.py
+test/test_schema_term_details.py
+test/test_schema_term_details_response.py
 tox.ini

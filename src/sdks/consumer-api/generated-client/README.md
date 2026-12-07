@@ -57,13 +57,16 @@ Execute `pytest` to run the tests.
 Please follow the [installation procedure](#installation--usage) and then run the following:
 
 ```python
+
 import consumer_api_client
 from consumer_api_client.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to http://localhost
 # See configuration.py for a list of all supported configuration parameters.
-configuration = consumer_api_client.Configuration(host="http://localhost")
+configuration = consumer_api_client.Configuration(
+    host = "http://localhost"
+)
 
 # The client must configure the authentication and authorization parameters
 # in accordance with the API server security policy.
@@ -79,17 +82,16 @@ configuration.access_token = os.environ["ACCESS_TOKEN"]
 async with consumer_api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = consumer_api_client.ExportApi(api_client)
-    create_search_export_request = (
-        consumer_api_client.CreateSearchExportRequest()
-    )  # CreateSearchExportRequest |  (optional)
+    x_organization_ctid = 'x_organization_ctid_example' # str | Organization CTID. Optional. does not grant authorization. (optional)
+    x_tenant_id = '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41' # UUID | Tenant identifier. Defaults to the configured default tenant. (optional) (default to '7d8ec8a7-3d67-4b9f-a928-3bb6db5f7a41')
+    create_search_export_request = consumer_api_client.CreateSearchExportRequest() # CreateSearchExportRequest |  (optional)
 
     try:
         # Create a Registry search export.
-        await api_instance.export_create_search_export(
-            create_search_export_request=create_search_export_request
-        )
+        await api_instance.export_create_search_export(x_organization_ctid=x_organization_ctid, x_tenant_id=x_tenant_id, create_search_export_request=create_search_export_request)
     except ApiException as e:
         print("Exception when calling ExportApi->export_create_search_export: %s\n" % e)
+
 ```
 
 ## Documentation for API Endpoints
@@ -103,7 +105,11 @@ Class | Method | HTTP request | Description
 *ExportApi* | [**export_get_downloads**](docs/ExportApi.md#export_get_downloads) | **GET** /exports/downloads/{dateOrLatest} | Get Registry export downloads.
 *ExportApi* | [**export_get_search_export**](docs/ExportApi.md#export_get_search_export) | **GET** /exports/search/{jobId} | Get Registry search export status.
 *ExportApi* | [**export_get_search_export_downloads**](docs/ExportApi.md#export_get_search_export_downloads) | **GET** /exports/search/{jobId}/downloads | Get Registry search export downloads.
-*GraphApi* | [**graph_get_graph_by_ctid**](docs/GraphApi.md#graph_get_graph_by_ctid) | **GET** /graphs/{ctid} | Allows you to fetch graphical data for a resource.
+*FeedbackApi* | [**feedback_post**](docs/FeedbackApi.md#feedback_post) | **POST** /feedback | Submit feedback
+*GraphApi* | [**graph_get_graph_by_ctid**](docs/GraphApi.md#graph_get_graph_by_ctid) | **GET** /graphs/{ctid} | 
+*GraphApi* | [**graph_get_predicate_classes**](docs/GraphApi.md#graph_get_predicate_classes) | **GET** /graphs/{ctid}/predicates/{predicate}/classes | 
+*GraphApi* | [**graph_get_predicate_resources**](docs/GraphApi.md#graph_get_predicate_resources) | **GET** /graphs/{ctid}/predicates/{predicate}/resources | 
+*GraphApi* | [**graph_get_predicates**](docs/GraphApi.md#graph_get_predicates) | **GET** /graphs/{ctid}/predicates | 
 *MetadataApi* | [**metadata_get_metadata_by_ctid**](docs/MetadataApi.md#metadata_get_metadata_by_ctid) | **GET** /metadata/{ctid} | Fetch metadata for a resource by providing its CTID.
 *MetadataApi* | [**metadata_get_metadata_by_ctid_list**](docs/MetadataApi.md#metadata_get_metadata_by_ctid_list) | **POST** /metadata/bulkGet | Provide a list of CTIDs and retrieve all the metadata.
 *ResourceApi* | [**resource_get_inverse_relationships_by_ctid**](docs/ResourceApi.md#resource_get_inverse_relationships_by_ctid) | **GET** /resources/inverse | Fetch inverse relations for a resource
@@ -112,14 +118,16 @@ Class | Method | HTTP request | Description
 *ResourceApi* | [**resource_get_resource_statistics**](docs/ResourceApi.md#resource_get_resource_statistics) | **GET** /resources/statistics | Fetch statistics about the different classes in the registry.
 *ResourceApi* | [**resource_get_resources_by_bnode_guid_list**](docs/ResourceApi.md#resource_get_resources_by_bnode_guid_list) | **POST** /resources/bnodes/bulkGet | Provide a list of bnode URIs and retrieve all the resources.
 *ResourceApi* | [**resource_get_resources_by_ctid_list**](docs/ResourceApi.md#resource_get_resources_by_ctid_list) | **POST** /resources/bulkGet | Provide a list of CTIDs and retrieve all the resources.
-*SchemaApi* | [**schema_get_labels**](docs/SchemaApi.md#schema_get_labels) | **POST** /schemas/labels | Get human-readable labels for schema terms or nested schema property paths.
+*SchemaApi* | [**schema_get_labels**](docs/SchemaApi.md#schema_get_labels) | **POST** /schemas/labels | Get human-readable labels for schema terms or nested schema property paths (deprecated).
 *SchemaApi* | [**schema_get_nested_properties_of_class**](docs/SchemaApi.md#schema_get_nested_properties_of_class) | **GET** /schemas/classes/{className}/properties/nested | Get raw nested schema property terms for a single class.
 *SchemaApi* | [**schema_get_properties_of_class**](docs/SchemaApi.md#schema_get_properties_of_class) | **GET** /schemas/classes/{className}/properties | Get raw schema property terms for a single class.
 *SchemaApi* | [**schema_get_range_for_property_value**](docs/SchemaApi.md#schema_get_range_for_property_value) | **GET** /schemas/properties/{propertyName}/rangeIncludes | Get value type for a given property
 *SchemaApi* | [**schema_get_range_for_property_values**](docs/SchemaApi.md#schema_get_range_for_property_values) | **POST** /schemas/properties/rangeIncludes/bulk | Get value type for a given list of properties
 *SchemaApi* | [**schema_get_schema_properties**](docs/SchemaApi.md#schema_get_schema_properties) | **GET** /schemas/properties | Get schema property paths
+*SchemaApi* | [**schema_get_schema_term_details**](docs/SchemaApi.md#schema_get_schema_term_details) | **GET** /schemas/terms/details | Get structured schema term details
 *SchemaApi* | [**schema_get_sub_classes**](docs/SchemaApi.md#schema_get_sub_classes) | **GET** /schemas/classes/{className}/subclasses | Get all subclasses for a class, including indirect descendants.
 *SchemaApi* | [**schema_get_values_for_property**](docs/SchemaApi.md#schema_get_values_for_property) | **GET** /schemas/properties/{propertyName} | Get all values for a given property
+*SearchApi* | [**search_get_languages**](docs/SearchApi.md#search_get_languages) | **GET** /search/languages | Get available resource content languages.
 *SearchApi* | [**search_search**](docs/SearchApi.md#search_search) | **GET** /search | Search for different resources from the Credential Engine registry.
 *SearchApi* | [**search_suggestions**](docs/SearchApi.md#search_suggestions) | **GET** /search/suggestions | Search for resource suggestions based on the entered query.
 *WidgetApi* | [**widget_get_widget_by_id_or_alias**](docs/WidgetApi.md#widget_get_widget_by_id_or_alias) | **GET** /widgets/{widgetIdentifier} | Fetch widget configuration by widget identifier.
@@ -134,6 +142,7 @@ Class | Method | HTTP request | Description
  - [ExportDownloadFolderDto](docs/ExportDownloadFolderDto.md)
  - [ExportDownloadsResponseDto](docs/ExportDownloadsResponseDto.md)
  - [ExportFileDto](docs/ExportFileDto.md)
+ - [FeedbackResponseDto](docs/FeedbackResponseDto.md)
  - [FilterModel](docs/FilterModel.md)
  - [HttpValidationProblemDetails](docs/HttpValidationProblemDetails.md)
  - [JsonLdGraphDto](docs/JsonLdGraphDto.md)
@@ -145,6 +154,8 @@ Class | Method | HTTP request | Description
  - [RankedSearchKeyword](docs/RankedSearchKeyword.md)
  - [ResourceIdDto](docs/ResourceIdDto.md)
  - [ResourceTypeStatistic](docs/ResourceTypeStatistic.md)
+ - [SchemaTermDetails](docs/SchemaTermDetails.md)
+ - [SchemaTermDetailsResponse](docs/SchemaTermDetailsResponse.md)
  - [SearchResultView](docs/SearchResultView.md)
  - [SearchTotalDto](docs/SearchTotalDto.md)
  - [SuggestionDto](docs/SuggestionDto.md)
@@ -165,7 +176,7 @@ Authentication schemes defined for the API:
 
 - **Type**: OAuth
 - **Flow**: accessCode
-- **Authorization URL**: https://login.test.credentialengine.org/realms/CE-Test/protocol/openid-connect/auth
+- **Authorization URL**: https://localhost:8443/realms/CE-Dev/protocol/openid-connect/auth
 - **Scopes**: 
  - **openid**: OpenID scope
  - **profile**: Profile info
