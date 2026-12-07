@@ -1,5 +1,10 @@
 {
-  "dependencies": {
+  "devDependencies": {
     "@openapitools/openapi-generator-cli": "^2.43.0"
+  },
+  "overrides": {
+    "@openapitools/openapi-generator-cli": {
+      "glob": "14.0.6"
+    }
   }
 }
