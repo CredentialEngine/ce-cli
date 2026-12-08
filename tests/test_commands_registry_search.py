@@ -3,16 +3,25 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from click.testing import CliRunner
 
-from ce.registry import search
+from ce.cli import registry_group
+from ce.implementations.registry import search
+
+# ce/cli.py adds `export` to this group, so take it from the registered tree.
+search_group = registry_group.commands["search"]
 
 
 def test_search_options(monkeypatch):
     calls = []
-    monkeypatch.setattr(search, "execute_search", lambda ctx, **kw: calls.append(kw))
+    monkeypatch.setattr(
+        "ce.registry.search.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
+    monkeypatch.setattr(
+        "ce.registry.search.export.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
     runner = CliRunner()
     opts = ["--query", "nursing", "--type", "ceterms:Credential", "--no-include-bnodes"]
-    assert runner.invoke(search.search_group, opts).exit_code == 0
-    assert runner.invoke(search.search_group, ["export", *opts]).exit_code == 0
+    assert runner.invoke(search_group, opts).exit_code == 0
+    assert runner.invoke(search_group, ["export", *opts]).exit_code == 0
     assert calls[1].pop("export") is True
     assert calls[0] == calls[1]
 
@@ -20,18 +29,26 @@ def test_search_options(monkeypatch):
 def test_registry_search_independent_of_download_modules(monkeypatch):
     import builtins
 
-    from ce.commands.registry import registry_group
+    from ce.cli import registry_group
 
     original_import = builtins.__import__
 
     def guarded_import(name, *args, **kwargs):
-        if name in {"ce.registry.downloads", "ce.utils.download_progress"}:
+        if name in {
+            "ce.implementations.registry.downloads",
+            "ce.implementations.utils.download_progress",
+        }:
             raise AssertionError(f"Search imported download implementation: {name}")
         return original_import(name, *args, **kwargs)
 
     calls = []
     monkeypatch.setattr(builtins, "__import__", guarded_import)
-    monkeypatch.setattr(search, "execute_search", lambda ctx, **kw: calls.append(kw))
+    monkeypatch.setattr(
+        "ce.registry.search.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
+    monkeypatch.setattr(
+        "ce.registry.search.export.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
     runner = CliRunner()
     for args in (
         ["search", "--query", "nursing"],
@@ -46,9 +63,14 @@ def test_registry_search_independent_of_download_modules(monkeypatch):
 @pytest.mark.parametrize("prefix", [[], ["export"]])
 def test_indexed_filters(monkeypatch, prefix):
     calls = []
-    monkeypatch.setattr(search, "execute_search", lambda ctx, **kw: calls.append(kw))
+    monkeypatch.setattr(
+        "ce.registry.search.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
+    monkeypatch.setattr(
+        "ce.registry.search.export.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
     result = CliRunner().invoke(
-        search.search_group,
+        search_group,
         prefix
         + [
             "--filter[1].field",
@@ -87,7 +109,7 @@ def test_indexed_filters(monkeypatch, prefix):
     ],
 )
 def test_invalid_indexed_filters(args):
-    result = CliRunner().invoke(search.search_group, args)
+    result = CliRunner().invoke(search_group, args)
     assert result.exit_code == 2
     assert "Error:" in result.output
 
@@ -95,19 +117,25 @@ def test_invalid_indexed_filters(args):
 @pytest.mark.parametrize("option", ["-o", "--output"])
 def test_json_output_option(monkeypatch, option):
     calls = []
-    monkeypatch.setattr(search, "execute_search", lambda ctx, **kw: calls.append(kw))
-    result = CliRunner().invoke(
-        search.search_group, ["--query", "nursing", option, "json"]
+    monkeypatch.setattr(
+        "ce.registry.search.execute_search", lambda ctx, **kw: calls.append(kw)
     )
+    monkeypatch.setattr(
+        "ce.registry.search.export.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
+    result = CliRunner().invoke(search_group, ["--query", "nursing", option, "json"])
     assert result.exit_code == 0, result.output
     assert calls[0]["output_fmt"] == "json"
 
 
 def test_tsv_option(monkeypatch):
     calls = []
-    monkeypatch.setattr(search, "execute_search", lambda ctx, **kw: calls.append(kw))
-    result = CliRunner().invoke(
-        search.search_group, ["--query", "nursing", "-o", "tsv"]
+    monkeypatch.setattr(
+        "ce.registry.search.execute_search", lambda ctx, **kw: calls.append(kw)
     )
+    monkeypatch.setattr(
+        "ce.registry.search.export.execute_search", lambda ctx, **kw: calls.append(kw)
+    )
+    result = CliRunner().invoke(search_group, ["--query", "nursing", "-o", "tsv"])
     assert result.exit_code == 0, result.output
     assert calls[0]["output_fmt"] == "tsv"

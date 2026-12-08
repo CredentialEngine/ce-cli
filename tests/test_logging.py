@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from ce.utils import http
-from ce.utils import logging as ce_logging
+from ce.implementations.utils import http
+from ce.implementations.utils import logging as ce_logging
 
 
 @pytest.fixture(autouse=True)

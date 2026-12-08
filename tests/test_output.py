@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from ce.utils import output
-from ce.utils.output import print_output
+from ce.implementations.utils import output
+from ce.implementations.utils.output import print_output
 
 pytestmark = pytest.mark.unit
 

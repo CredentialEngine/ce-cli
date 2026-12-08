@@ -6,8 +6,8 @@ import httpx2
 import pytest
 from click.testing import CliRunner
 
-from ce.commands.registry import registry_group
-from ce.registry import resources
+from ce.cli import registry_group
+from ce.implementations.registry import resources
 
 GUID = "12345678-1234-1234-1234-123456789abc"
 
@@ -71,7 +71,9 @@ def test_lookup(monkeypatch, kind, identifier, api_class, method, expected):
         ),
     )
     monkeypatch.setattr(resources, "require_api_token", lambda *a, **kw: "token")
-    monkeypatch.setattr("ce.registry.api.require_api_token", lambda *a, **kw: "token")
+    monkeypatch.setattr(
+        "ce.implementations.registry.api.require_api_token", lambda *a, **kw: "token"
+    )
     result = CliRunner().invoke(registry_group, [kind, "get", identifier])
     assert result.exit_code == 0, result.exception
     assert call.await_args.args == (expected,)

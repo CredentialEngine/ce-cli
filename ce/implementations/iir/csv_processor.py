@@ -31,6 +31,8 @@ from typing import Any
 
 import click
 
+from ce.implementations.iir import challenge_sign_ed25519 as _ed25519
+from ce.implementations.iir import challenge_sign_rs256 as _rs256
 from ce.implementations.iir.did_ops import (
     ALGORITHM_RS256,
     call_create_challenges,
@@ -50,8 +52,6 @@ from ce.implementations.iir.did_ops import (
     validate_did_key_prefix,
     validate_verification_method,
 )
-from ce.implementations.iir import challenge_sign_ed25519 as _ed25519
-from ce.implementations.iir import challenge_sign_rs256 as _rs256
 from ce.implementations.utils.display import new_console, plain_table
 
 console = new_console()

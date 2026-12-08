@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import click
 
-from ce.implementations.auth.device_flow import DeviceFlowError, KeycloakDeviceFlowClient
+from ce.implementations.auth.device_flow import (
+    DeviceFlowError,
+    KeycloakDeviceFlowClient,
+)
 from ce.implementations.auth.token_manager import (
     CLIENT_CONFIGURATION,
     UNREACHABLE,

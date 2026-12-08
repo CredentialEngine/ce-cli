@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import click
 
-from ce.implementations.auth.device_flow import DeviceFlowError, KeycloakDeviceFlowClient
+from ce.implementations.auth.device_flow import (
+    DeviceFlowError,
+    KeycloakDeviceFlowClient,
+)
 from ce.implementations.config.context import get_current_environment
 from ce.implementations.config.settings import delete_tokens, load_tokens
 from ce.implementations.utils.display import new_console

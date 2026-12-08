@@ -5,8 +5,8 @@ import httpx2
 import pytest
 from click.testing import CliRunner
 
-from ce import __version__
-from ce.commands import version
+from ce import __version__, version
+from ce.implementations.utils.user_agent import USER_AGENT
 
 pytestmark = pytest.mark.unit
 
@@ -26,6 +26,6 @@ def test_version_check(monkeypatch, response, expected):
     monkeypatch.setattr(version, "console", console)
     get = Mock(return_value=response)
     monkeypatch.setattr(httpx2, "get", get)
-    assert CliRunner().invoke(version.version_command, ["--check"]).exit_code == 0
+    assert CliRunner().invoke(version.main, ["--check"]).exit_code == 0
     assert expected in str(console.print.call_args.args[0])
-    assert get.call_args.kwargs["headers"]["User-Agent"] == version.USER_AGENT
+    assert get.call_args.kwargs["headers"]["User-Agent"] == USER_AGENT

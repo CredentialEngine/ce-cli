@@ -52,7 +52,9 @@ from ce.implementations.iir.api.iir_client.models.pub_issuer_dto import PubIssue
 from ce.implementations.iir.api.iir_client.models.save_challenge_token_request import (
     SaveChallengeTokenRequest,
 )
-from ce.implementations.iir.api.iir_client.models.validate_jwt_request import ValidateJwtRequest
+from ce.implementations.iir.api.iir_client.models.validate_jwt_request import (
+    ValidateJwtRequest,
+)
 from ce.implementations.iir.api.iir_client.types import UNSET
 from ce.implementations.utils.user_agent import USER_AGENT
 

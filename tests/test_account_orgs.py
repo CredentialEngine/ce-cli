@@ -8,7 +8,7 @@ import click
 import httpx2
 import pytest
 
-from ce.account import orgs
+from ce.implementations.accounts import orgs
 
 pytestmark = pytest.mark.unit
 
@@ -38,7 +38,7 @@ def envelope(data, valid: bool = True, status: str = "") -> dict:
 
 @pytest.fixture
 def accounts(monkeypatch):
-    """Send every request ce.account.orgs makes to a handler set by the test."""
+    """Send every request ce.implementations.accounts.orgs makes to a handler set by the test."""
     state = SimpleNamespace(requests=[], handler=None)
     real_client = orgs._client
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from ce.utils.download_progress import DownloadProgress, content_length
+from ce.implementations.utils.download_progress import DownloadProgress, content_length
 
 
 @pytest.mark.parametrize(
