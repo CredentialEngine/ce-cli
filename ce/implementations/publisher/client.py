@@ -42,7 +42,7 @@ from publisher_client.models.add_project_reviewer_dto import (
 from publisher_client.models.project_create_dto import ProjectCreateDto
 from publisher_client.models.project_type import ProjectType
 
-from ce.utils.user_agent import USER_AGENT
+from ce.implementations.utils.user_agent import USER_AGENT
 
 PUBLISHER_URL_ENV_VAR = "CE_PUBLISHER_API_URL"
 
@@ -329,7 +329,7 @@ class PublisherClient:
             if response.status_code != 401:
                 return response
             if refresh:
-                from ce.auth.api_session import rejected_token
+                from ce.implementations.auth.api_session import rejected_token
 
                 response.close()
                 raise rejected_token()
