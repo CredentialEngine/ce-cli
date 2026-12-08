@@ -10,15 +10,15 @@ from typing import Any, NoReturn
 
 import click
 
-from ce.auth.api_session import require_api_token
-from ce.config.context import DEFAULT_ENVIRONMENTS, require_environment
+from ce.implementations.auth.api_session import require_api_token
+from ce.implementations.config.context import DEFAULT_ENVIRONMENTS, require_environment
 from ce.implementations.publisher import service
 from ce.implementations.publisher.client import (
     PublisherApiError,
     PublisherClient,
     resolve_publisher_url,
 )
-from ce.utils.display import new_console
+from ce.implementations.utils.display import new_console
 
 console = new_console()
 err_console = new_console(stderr=True)
