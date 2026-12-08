@@ -1,5 +1,5 @@
 """
-Unit tests for ce.implementations.iir_challenge_sign_ed25519.
+Unit tests for ce.implementations.iir.challenge_sign_ed25519.
 Run with:
     pytest -m unit -s
 """
@@ -18,7 +18,7 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
-from ce.implementations.iir_challenge_sign_ed25519 import (
+from ce.implementations.iir.challenge_sign_ed25519 import (
     _assert_signature_verifiable,
     _decode_multibase_base58btc,
     _did_web_to_url,
@@ -235,7 +235,7 @@ class TestFetchDidJson:
         mock_resp.raise_for_status = MagicMock()
 
         with patch(
-            "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+            "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
             return_value=mock_resp,
         ) as mock_get:
             result = _fetch_did_json("did:web:example.com")
@@ -251,7 +251,7 @@ class TestFetchDidJson:
 
         with (
             patch(
-                "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+                "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
                 return_value=mock_resp,
             ),
             pytest.raises(httpx2.HTTPError),
@@ -265,7 +265,7 @@ class TestFetchDidJson:
 
         with (
             patch(
-                "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+                "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
                 return_value=mock_resp,
             ),
             pytest.raises(ValueError, match="must be a JSON object"),
@@ -278,7 +278,7 @@ class TestFetchDidJson:
         mock_resp.raise_for_status = MagicMock()
 
         with patch(
-            "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+            "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
             return_value=mock_resp,
         ) as mock_get:
             _fetch_did_json("did:web:example.com:users:alice")
@@ -442,7 +442,7 @@ class TestResolvePublicKeyBytesForKid:
         mock_resp.json.return_value = doc
         mock_resp.raise_for_status = MagicMock()
         with patch(
-            "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+            "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
             return_value=mock_resp,
         ):
             result = _resolve_public_key_bytes_for_kid(kid)
@@ -608,7 +608,7 @@ class TestSignAndVerify:
         mock_resp.raise_for_status = MagicMock()
 
         with patch(
-            "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+            "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
             return_value=mock_resp,
         ):
             token = sign_and_verify(
@@ -636,7 +636,7 @@ class TestSignAndVerify:
 
         with (
             patch(
-                "ce.implementations.iir_challenge_sign_ed25519.httpx2.get",
+                "ce.implementations.iir.challenge_sign_ed25519.httpx2.get",
                 return_value=mock_resp,
             ),
             pytest.raises(click.ClickException, match="Failed to fetch did.json"),

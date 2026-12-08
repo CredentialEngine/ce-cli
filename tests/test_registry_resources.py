@@ -6,7 +6,7 @@ import click
 import httpx2
 import pytest
 
-from ce.registry import resources
+from ce.implementations.registry import resources
 
 GUID = "12345678-1234-1234-1234-123456789abc"
 
@@ -48,7 +48,8 @@ def registry_sdk(monkeypatch):
     )
     monkeypatch.setattr(resources, "require_api_token", Mock(return_value="fixture"))
     monkeypatch.setattr(
-        "ce.registry.api.require_api_token", Mock(return_value="fixture")
+        "ce.implementations.registry.api.require_api_token",
+        Mock(return_value="fixture"),
     )
     monkeypatch.setattr(resources, "ResourceApi", Mock(return_value=api))
     return api, client

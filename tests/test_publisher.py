@@ -677,7 +677,7 @@ def test_upload_csv_sends_the_files_and_what_each_holds(
     assert 'name="Classifications[1].ResourceClass"' in body
     assert body.count("ceterms:Credential") == 2
     assert request.headers["Authorization"].startswith("Bearer ")
-    from ce.utils.user_agent import USER_AGENT
+    from ce.implementations.utils.user_agent import USER_AGENT
 
     assert request.headers["User-Agent"] == USER_AGENT
 

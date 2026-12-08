@@ -6,7 +6,7 @@ import re
 import pytest
 from rich.console import Console
 
-from ce.utils.display import new_console, plain_table, print_pairs
+from ce.implementations.utils.display import new_console, plain_table, print_pairs
 
 pytestmark = pytest.mark.unit
 

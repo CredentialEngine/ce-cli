@@ -6,7 +6,7 @@ import click
 import httpx2
 import pytest
 
-from ce.registry import search
+from ce.implementations.registry import search
 
 
 def test_filter_encoding():
@@ -79,7 +79,8 @@ def test_sdk_request_and_job_id(monkeypatch, capsys, export, output_fmt):
     )
     monkeypatch.setattr(search, "require_api_token", lambda *a, **kw: "saved-token")
     monkeypatch.setattr(
-        "ce.registry.api.require_api_token", lambda *a, **kw: "saved-token"
+        "ce.implementations.registry.api.require_api_token",
+        lambda *a, **kw: "saved-token",
     )
     monkeypatch.setattr(search, "ApiClient", Client)
     monkeypatch.setattr(
@@ -340,7 +341,8 @@ def registry_sdk(monkeypatch):
     )
     monkeypatch.setattr(search, "require_api_token", Mock(return_value="fixture"))
     monkeypatch.setattr(
-        "ce.registry.api.require_api_token", Mock(return_value="fixture")
+        "ce.implementations.registry.api.require_api_token",
+        Mock(return_value="fixture"),
     )
     monkeypatch.setattr(search, "ExportApi", Mock(return_value=api))
     return api, client

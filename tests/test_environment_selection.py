@@ -7,8 +7,8 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from ce.commands.env import env_group
-from ce.config import context
+from ce.cli import env_group
+from ce.implementations.config import context
 
 
 @pytest.fixture
@@ -80,7 +80,7 @@ def test_invalid_name_rejected(config_path):
 def test_details_are_explicit(config_path):
     runner = CliRunner()
     assert runner.invoke(env_group, ["show", "dev"]).output == "dev\n"
-    with patch("ce.commands.env.print_pairs") as pairs:
+    with patch("ce.env.show.print_pairs") as pairs:
         result = runner.invoke(env_group, ["show", "dev", "--verbose"])
     assert result.exit_code == 0, result.output
     details = dict(pairs.call_args.args[1])
@@ -108,7 +108,7 @@ def test_details_are_explicit(config_path):
     ],
 )
 def test_keycloak_endpoints(config_path, name, base, realm):
-    from ce.config.environment import DEFAULT_ENVIRONMENTS
+    from ce.implementations.config.environment import DEFAULT_ENVIRONMENTS
 
     env = context.load_cli_config().environments[name]
     assert env.keycloak_url == base
@@ -123,7 +123,7 @@ def test_keycloak_endpoints(config_path, name, base, realm):
 
 
 def test_oidc_settings_use_active_environment(config_path):
-    from ce.config.settings import load_oidc_settings
+    from ce.implementations.config.settings import load_oidc_settings
 
     config = context.load_cli_config()
     config.current_environment = "dev"

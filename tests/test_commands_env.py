@@ -6,8 +6,8 @@ from unittest.mock import patch
 import pytest
 from click.testing import CliRunner
 
-from ce.commands.env import env_group
-from ce.config.context import DEFAULT_ENVIRONMENTS, CLIConfig
+from ce.cli import env_group
+from ce.implementations.config.context import DEFAULT_ENVIRONMENTS, CLIConfig
 
 pytestmark = pytest.mark.unit
 
@@ -28,7 +28,10 @@ def test_env_list_and_show_are_plain() -> None:
         current_environment="sandbox", environments=dict(DEFAULT_ENVIRONMENTS)
     )
     runner = CliRunner()
-    with patch("ce.commands.env.load_cli_config", return_value=config):
+    with (
+        patch("ce.env.list.load_cli_config", return_value=config),
+        patch("ce.env.show.load_cli_config", return_value=config),
+    ):
         listed = runner.invoke(env_group, ["list"])
         shown = runner.invoke(env_group, ["show", "sandbox"])
 

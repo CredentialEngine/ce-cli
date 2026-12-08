@@ -1,14 +1,3 @@
-"""ce registry search
-
-  ce registry search --query nursing --type ceterms:Credential
-  ce registry search --filter[0].field ceterms:ownedBy --filter[0].value <ctid>
-  ce registry search export --query nursing
-
-`ce registry search` runs a search itself; `ce registry search export`
-(ce/registry/search/export.py, registered in ce/cli.py) creates an
-asynchronous export of the same search instead.
-"""
-
 from __future__ import annotations
 
 import click

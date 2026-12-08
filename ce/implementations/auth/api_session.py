@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import click
 
-from ce.implementations.auth.token_manager import login_required_message, resolve_access_token
+from ce.implementations.auth.token_manager import (
+    login_required_message,
+    resolve_access_token,
+)
 
 
 def require_api_token(env_name: str, *, force_refresh: bool = False) -> str:

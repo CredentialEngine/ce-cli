@@ -9,10 +9,10 @@ import httpx2
 import pytest
 from consumer_api_client.exceptions import ApiException
 
-from ce.auth import api_session
-from ce.auth.token_manager import NOT_LOGGED_IN, TokenResult
+from ce.implementations.auth import api_session
+from ce.implementations.auth.token_manager import NOT_LOGGED_IN, TokenResult
 from ce.implementations.publisher.client import PublisherClient
-from ce.registry import api as consumer_api
+from ce.implementations.registry import api as consumer_api
 
 
 def test_missing_login(monkeypatch):

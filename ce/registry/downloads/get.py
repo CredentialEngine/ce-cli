@@ -6,7 +6,10 @@ from pathlib import Path
 
 import click
 
-from ce.implementations.registry.cli import export_version_option, target_location_option
+from ce.implementations.registry.cli import (
+    export_version_option,
+    target_location_option,
+)
 
 
 @click.command("get")

@@ -4,7 +4,7 @@ import click
 from click.testing import CliRunner
 
 from ce import __version__
-from ce.utils.cli_logging import VersionedGroup
+from ce.implementations.utils.cli_logging import VersionedGroup
 
 
 def separate_runner():

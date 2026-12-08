@@ -1,13 +1,3 @@
-"""`ce config` commands.
-
-Not registered in ce/cli.py.
-
-    ce config set      ce/config/set.py
-    ce config get      ce/config/get.py
-    ce config list     ce/config/list.py
-    ce config reset    ce/config/reset.py
-"""
-
 from __future__ import annotations
 
 import click

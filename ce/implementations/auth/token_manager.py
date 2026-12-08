@@ -42,8 +42,15 @@ def resolve_access_token(
         KeycloakDeviceFlowClient,
         RefreshRejectedError,
     )
-    from ce.implementations.config.context import get_current_environment, load_cli_config
-    from ce.implementations.config.settings import delete_tokens, load_tokens, save_tokens
+    from ce.implementations.config.context import (
+        get_current_environment,
+        load_cli_config,
+    )
+    from ce.implementations.config.settings import (
+        delete_tokens,
+        load_tokens,
+        save_tokens,
+    )
 
     if env_name is None:
         current = get_current_environment()

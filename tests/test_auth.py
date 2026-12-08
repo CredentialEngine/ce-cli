@@ -20,9 +20,13 @@ import httpx2
 import pytest
 from click.testing import CliRunner
 
-from ce.account.selected_org import SelectedOrg, load_selected_org, save_selected_org
-from ce.auth import token_manager
-from ce.auth.device_flow import (
+from ce.implementations.accounts.selected_org import (
+    SelectedOrg,
+    load_selected_org,
+    save_selected_org,
+)
+from ce.implementations.auth import token_manager
+from ce.implementations.auth.device_flow import (
     AccessDeniedError,
     DeviceFlowError,
     KeycloakDeviceFlowClient,
@@ -30,10 +34,12 @@ from ce.auth.device_flow import (
     TokenExpiredError,
     create_pkce_pair,
 )
-from ce.commands.auth import account_show, login, logout
-from ce.config import context, settings
-from ce.config.context import DEFAULT_ENVIRONMENTS
-from ce.config.settings import StoredTokens
+from ce.implementations.config import context, settings
+from ce.implementations.config.context import DEFAULT_ENVIRONMENTS
+from ce.implementations.config.settings import StoredTokens
+from ce.login import main as login
+from ce.logout import main as logout
+from ce.whoami import main as account_show
 
 pytestmark = pytest.mark.unit
 
@@ -72,7 +78,7 @@ class FakeKeycloak:
         }
 
     def handler(self, request: httpx2.Request) -> httpx2.Response:
-        from ce.utils.user_agent import USER_AGENT
+        from ce.implementations.utils.user_agent import USER_AGENT
 
         assert request.headers["User-Agent"] == USER_AGENT
         self.requests.append(request)
@@ -134,7 +140,9 @@ def keycloak(monkeypatch: pytest.MonkeyPatch) -> FakeKeycloak:
     # Authlib's OAuth2Client is itself an httpx2.Client, so the fake goes in through the constructor, not by
     # replacing httpx2.Client.
     monkeypatch.setattr(KeycloakDeviceFlowClient, "__init__", init_with_fake_transport)
-    monkeypatch.setattr("ce.auth.device_flow.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr(
+        "ce.implementations.auth.device_flow.time.sleep", lambda _seconds: None
+    )
     return fake
 
 
@@ -264,7 +272,7 @@ def test_poll_slows_down_when_asked(
         httpx2.Response(200, json=TOKEN_BODY),
     ]
     waits: list[float] = []
-    monkeypatch.setattr("ce.auth.device_flow.time.sleep", waits.append)
+    monkeypatch.setattr("ce.implementations.auth.device_flow.time.sleep", waits.append)
 
     keycloak.client().poll_for_token("device-1", interval=5, expires_in=60)
 
