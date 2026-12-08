@@ -2,15 +2,15 @@
 
 import pytest
 
-from ce.account import selected_org
-from ce.account.selected_org import (
+from ce.implementations.accounts import selected_org
+from ce.implementations.accounts.selected_org import (
     NO_ORG,
     SelectedOrg,
     delete_selected_org,
     load_selected_org,
     save_selected_org,
 )
-from ce.config import settings
+from ce.implementations.config import settings
 
 pytestmark = pytest.mark.unit
 
@@ -40,7 +40,7 @@ def test_save_and_load():
 
 
 def test_follows_config_dir_changed_after_import(config_dir):
-    # settings.CONFIG_DIR is patched after ce.account.selected_org was imported;
+    # settings.CONFIG_DIR is patched after ce.implementations.accounts.selected_org was imported;
     # the file must still land in the patched folder, never in the real ~/.ce.
     save_selected_org("dev", SelectedOrg(USER_ID, CTID, "Org 03"))
 

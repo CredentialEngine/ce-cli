@@ -8,72 +8,18 @@
 
 Signs one CE challenge and produces a Proof JWT, then verifies it against the
 public key resolved from the DID (did:key or did:web). No login required.
-RS256 is supported for did:web only for now.
---algorithm picks the implementation:
-
-  Ed25519  alg=EdDSA, --private-key is a multibase seed (z...).
-           ce.implementations.iir_challenge_sign_ed25519
-  RS256    alg=RS256, --private-key is a PEM file path or the PEM text.
-           ce.implementations.iir_challenge_sign_rs256
+RS256 is supported for did:web only for now. The signing code is in
+ce.implementations.iir.challenge.
 """
 
 from __future__ import annotations
 
-import json
-from typing import Any
-
 import click
 from rich.console import Console
 
-from ce.iir import did_ops
-from ce.implementations import iir_challenge_sign_ed25519 as _ed25519
-from ce.implementations import iir_challenge_sign_rs256 as _rs256
+from ce.implementations.iir.challenge import ALGORITHMS, read_challenge, sign_and_verify
 
 err_console = Console(stderr=True)
-
-ALGORITHM_ED25519 = "Ed25519"
-ALGORITHM_RS256 = "RS256"
-
-REQUIRED_FIELDS = ["did", "challenge", "aud", "iat", "exp"]
-
-
-# Input checks
-
-
-def read_challenge(challenge_file: str) -> dict[str, Any]:
-    """Load the challenge JSON and check it has the fields a Proof JWT needs."""
-    try:
-        with open(challenge_file, "r", encoding="utf-8") as f:
-            payload_obj = json.load(f)
-    except json.JSONDecodeError as e:
-        raise click.ClickException(f"Challenge file is not valid JSON: {e}")
-
-    if not isinstance(payload_obj, dict):
-        raise click.ClickException("Challenge payload must be a JSON object.")
-
-    missing = [k for k in REQUIRED_FIELDS if k not in payload_obj]
-    if missing:
-        raise click.ClickException(
-            f"Challenge JSON missing required field(s): {', '.join(missing)}"
-        )
-
-    did_value = payload_obj.get("did")
-    if not isinstance(did_value, str) or not did_value.strip():
-        raise click.ClickException(
-            'Challenge JSON must include a non-empty string field "did".'
-        )
-
-    return payload_obj
-
-
-def looks_like_rsa_key(value: str) -> bool:
-    """True when an Ed25519 --private-key value looks like a PEM key or a key file path."""
-    if "-----BEGIN" in value or "\\n" in value:
-        return True
-    return _rs256.is_existing_file(value)
-
-
-# Click command
 
 
 @click.command(name="sign")
@@ -81,7 +27,7 @@ def looks_like_rsa_key(value: str) -> bool:
     "--algorithm",
     "algorithm",
     required=True,
-    type=click.Choice([ALGORITHM_ED25519, ALGORITHM_RS256]),
+    type=click.Choice(ALGORITHMS),
     help="Signing algorithm: Ed25519 (alg=EdDSA) or RS256 (RSA).",
 )
 @click.option(
@@ -140,18 +86,7 @@ def main(
         --output signed-challenge.jwt
     """
     payload_obj = read_challenge(challenge_file)
-    kid = payload_obj["did"].strip()
-
-    if algorithm == ALGORITHM_RS256:
-        if kid.startswith("did:key:") and not did_ops.RSA_DID_KEY_ENABLED:
-            raise click.ClickException(did_ops.RSA_DID_KEY_HIDDEN_MESSAGE)
-        token = _rs256.sign_and_verify(private_key, kid, payload_obj)
-    else:
-        if looks_like_rsa_key(private_key):
-            raise click.ClickException(
-                "This looks like an RSA/PEM key. Use --algorithm RS256 for RSA keys."
-            )
-        token = _ed25519.sign_and_verify(private_key, kid, payload_obj)
+    token = sign_and_verify(algorithm, private_key, payload_obj)
 
     if out_path:
         with open(out_path, "w", encoding="utf-8") as f:

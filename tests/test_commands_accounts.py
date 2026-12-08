@@ -7,12 +7,16 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from ce.account import orgs
-from ce.account.orgs import Organization
-from ce.account.selected_org import SelectedOrg, load_selected_org, save_selected_org
-from ce.commands import account_orgs
-from ce.commands.auth import auth_group
-from ce.config import settings
+from ce.cli import accounts_group as auth_group
+from ce.implementations.accounts import orgs
+from ce.implementations.accounts import session as account_session
+from ce.implementations.accounts.orgs import Organization
+from ce.implementations.accounts.selected_org import (
+    SelectedOrg,
+    load_selected_org,
+    save_selected_org,
+)
+from ce.implementations.config import settings
 
 pytestmark = pytest.mark.unit
 
@@ -32,8 +36,8 @@ def session(tmp_path, monkeypatch):
     state = SimpleNamespace(orgs=[ORG_A, ORG_B])
     env = SimpleNamespace(label="Development", accounts_base="https://accounts.example")
     monkeypatch.setattr(settings, "CONFIG_DIR", tmp_path)
-    monkeypatch.setattr(account_orgs, "require_environment", lambda: ("dev", env))
-    monkeypatch.setattr(account_orgs, "require_api_token", lambda name: make_token())
+    monkeypatch.setattr(account_session, "require_environment", lambda: ("dev", env))
+    monkeypatch.setattr(account_session, "require_api_token", lambda name: make_token())
     monkeypatch.setattr(orgs, "fetch_all_orgs", lambda env, token: list(state.orgs))
     return state
 
@@ -150,7 +154,7 @@ def test_accounts_group_lists_its_commands():
     [("login", "login"), ("logout", "logout"), ("whoami", "show")],
 )
 def test_top_level_commands_are_the_same_as_accounts_commands(top_level, grouped):
-    from ce.main import cli
+    from ce.cli import cli
 
     assert cli.commands[top_level] is cli.commands["accounts"].commands[grouped]
 
@@ -165,7 +169,7 @@ def test_top_level_commands_are_the_same_as_accounts_commands(top_level, grouped
     ],
 )
 def test_old_command_names_are_gone(args):
-    from ce.main import cli
+    from ce.cli import cli
 
     result = CliRunner().invoke(cli, args)
 

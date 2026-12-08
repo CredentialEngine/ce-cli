@@ -16,15 +16,15 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from dotenv import load_dotenv
 
-from ce.iir.did_ops import (
+from ce.implementations.iir import challenge_sign_ed25519 as _ed25519
+from ce.implementations.iir import challenge_sign_rs256 as _rs256
+from ce.implementations.iir.did_ops import (
     call_create_challenges,
     call_save_challenge_token,
     call_validate_did_key,
     call_validate_did_web,
     call_verify_jwt_signature,
 )
-from ce.implementations import iir_challenge_sign_ed25519 as _ed25519
-from ce.implementations import iir_challenge_sign_rs256 as _rs256
 
 pytestmark = [pytest.mark.integration, pytest.mark.vcr]
 

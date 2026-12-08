@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from ce.iir import csv_processor as processor
+from ce.implementations.iir import csv_processor as processor
 
 CTID = "ce-12345678-1234-1234-1234-123456789abc"
 DID = "did:web:example.org"
@@ -388,7 +388,7 @@ def rsa_identity(tmp_path):
 @pytest.fixture
 def rsa_did_key_enabled(monkeypatch):
     """Turn RS256 did:key back on to test the code kept for re-enabling it."""
-    monkeypatch.setattr("ce.iir.did_ops.RSA_DID_KEY_ENABLED", True)
+    monkeypatch.setattr("ce.implementations.iir.did_ops.RSA_DID_KEY_ENABLED", True)
 
 
 @pytest.fixture

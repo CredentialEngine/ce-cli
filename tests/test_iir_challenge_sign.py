@@ -19,7 +19,7 @@ pytestmark = pytest.mark.unit
 
 from ce.iir.challenge.sign import main as sign_command
 
-RS256_MODULE = "ce.implementations.iir_challenge_sign_rs256"
+RS256_MODULE = "ce.implementations.iir.challenge_sign_rs256"
 
 CHALLENGE_UUID = "11111111-2222-3333-4444-555555555555"
 CTID = "ce-12345678-1234-1234-1234-123456789abc"
@@ -223,7 +223,7 @@ class TestEd25519:
 
 @pytest.fixture
 def rsa_did_key_enabled(monkeypatch):
-    monkeypatch.setattr("ce.iir.did_ops.RSA_DID_KEY_ENABLED", True)
+    monkeypatch.setattr("ce.implementations.iir.did_ops.RSA_DID_KEY_ENABLED", True)
 
 
 @pytest.mark.usefixtures("rsa_did_key_enabled")
@@ -434,6 +434,6 @@ class TestRsaDidKeyHidden:
 
 class TestRegistration:
     def test_registered_as_iir_challenge_sign(self):
-        from ce.commands.iir import challenge_group
+        from ce.cli import iir_challenge_group as challenge_group
 
         assert challenge_group.commands["sign"] is sign_command

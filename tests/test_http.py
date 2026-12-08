@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import httpx2
 import pytest
 
-from ce.utils import http
+from ce.implementations.utils import http
 
 pytestmark = pytest.mark.unit
 
@@ -48,7 +48,7 @@ def test_authenticated_context_closes_on_exception(monkeypatch):
     monkeypatch.setattr(http.httpx2, "Client", Mock(return_value=transport))
     monkeypatch.setattr(http, "require_login", lambda: "fixture")
     monkeypatch.setattr(
-        "ce.config.context.require_environment",
+        "ce.implementations.config.context.require_environment",
         lambda: ("sandbox", SimpleNamespace(publisher_base="https://api.example/")),
     )
     with pytest.raises(RuntimeError, match="example"), http.api_client(timeout=7):

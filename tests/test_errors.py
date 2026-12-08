@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import click
 import pytest
 
-from ce.utils import errors, http
+from ce.implementations.utils import errors, http
 
 pytestmark = pytest.mark.unit
 

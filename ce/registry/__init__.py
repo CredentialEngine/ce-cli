@@ -1,1 +1,0 @@
-"""Credential Registry CLI implementations."""
