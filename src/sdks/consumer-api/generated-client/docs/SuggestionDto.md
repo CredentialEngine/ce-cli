@@ -7,8 +7,9 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ctid** | **str** |  | 
 **type** | **str** |  | 
-**property_name** | **str** |  | 
-**suggested_value** | **str** |  | 
+**property_name** | **str** |  | [optional] 
+**suggested_value** | **str** |  | [optional] 
+**properties** | **Dict[str, object]** |  | 
 
 ## Example
 
