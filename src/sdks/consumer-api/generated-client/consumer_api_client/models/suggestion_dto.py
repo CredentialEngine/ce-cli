@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -29,9 +29,10 @@ class SuggestionDto(BaseModel):
     """ # noqa: E501
     ctid: StrictStr
     type: StrictStr
-    property_name: StrictStr = Field(alias="propertyName")
-    suggested_value: StrictStr = Field(alias="suggestedValue")
-    __properties: ClassVar[List[str]] = ["ctid", "type", "propertyName", "suggestedValue"]
+    property_name: Optional[StrictStr] = Field(default=None, alias="propertyName")
+    suggested_value: Optional[StrictStr] = Field(default=None, alias="suggestedValue")
+    properties: Dict[str, Any]
+    __properties: ClassVar[List[str]] = ["ctid", "type", "propertyName", "suggestedValue", "properties"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -72,6 +73,16 @@ class SuggestionDto(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if property_name (nullable) is None
+        # and model_fields_set contains the field
+        if self.property_name is None and "property_name" in self.model_fields_set:
+            _dict['propertyName'] = None
+
+        # set to None if suggested_value (nullable) is None
+        # and model_fields_set contains the field
+        if self.suggested_value is None and "suggested_value" in self.model_fields_set:
+            _dict['suggestedValue'] = None
+
         return _dict
 
     @classmethod
@@ -87,7 +98,8 @@ class SuggestionDto(BaseModel):
             "ctid": obj.get("ctid"),
             "type": obj.get("type"),
             "propertyName": obj.get("propertyName"),
-            "suggestedValue": obj.get("suggestedValue")
+            "suggestedValue": obj.get("suggestedValue"),
+            "properties": obj.get("properties")
         })
         return _obj
 
