@@ -7,8 +7,8 @@ from unittest.mock import Mock
 import base58
 import click
 import pytest
+from _rsa import generate_rsa_private_key
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from ce.iir import csv_processor as processor
@@ -370,8 +370,8 @@ def ed25519_identity():
 
 @pytest.fixture
 def rsa_identity(tmp_path):
-    """RSA 2048 key written next to the CSV, plus its did:key (0x1205 + PKCS#1)."""
-    sk = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    """Default-size RSA key written next to the CSV, plus its did:key (0x1205 + PKCS#1)."""
+    sk = generate_rsa_private_key()
     pem = sk.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
@@ -535,7 +535,7 @@ def test_real_signing_wrong_rsa_key_fails_verification(
     tmp_path, real_signing, rsa_identity
 ):
     _, rsa_did, _ = rsa_identity
-    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    other = generate_rsa_private_key()
     (tmp_path / "other.pem").write_bytes(
         other.private_bytes(
             encoding=serialization.Encoding.PEM,

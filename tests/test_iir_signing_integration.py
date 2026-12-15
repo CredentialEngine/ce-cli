@@ -11,6 +11,7 @@ import base58
 import jwt
 import pytest
 import yaml
+from _rsa import generate_rsa_private_key
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -226,10 +227,6 @@ def _rsa_did_key(private_key: rsa.RSAPrivateKey) -> str:
     return "did:key:z" + base58.b58encode(_uvarint(0x1205) + der).decode()
 
 
-def _new_rsa_key() -> rsa.RSAPrivateKey:
-    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
-
-
 def _sign_raw(private_key, algorithm: str, kid: str, payload: dict) -> str:
     """Sign without the CLI's local checks, to send the API tokens it must reject."""
     return jwt.encode(
@@ -265,7 +262,7 @@ class TestValidateTwoKeyDidWebIntegration:
 
 
 def _assert_rsa_did_key_rejected(request, live: SimpleNamespace, alg: str) -> None:
-    did_key = _rsa_did_key(_new_rsa_key())
+    did_key = _rsa_did_key(generate_rsa_private_key())
     if live.playback:
         did_key = _recorded_query(request, "/validateDidKey", "did")
 
@@ -347,7 +344,9 @@ class TestRs256DidWebFlowIntegration:
         if live.playback:
             token = _recorded_jwt(request)
         else:
-            token = _sign_raw(_new_rsa_key(), "RS256", vm_id, _payload(live, challenge))
+            token = _sign_raw(
+                generate_rsa_private_key(), "RS256", vm_id, _payload(live, challenge)
+            )
 
         ok, err = _verify(live, token, challenge)
         assert not ok, "API accepted an RS256 JWT signed with a key not in the DID"
@@ -373,7 +372,7 @@ class TestRs256DidWebFlowIntegration:
 class TestRs256DidKeyFlowIntegration:
     def test_rsa_did_key_jwt_is_rejected_while_hidden(self, request, live):
         # createChallenges does not check the DID, so the validator is what refuses it.
-        private_key = _new_rsa_key()
+        private_key = generate_rsa_private_key()
         did_key = _rsa_did_key(private_key)
         vm_id = f"{did_key}#{did_key[len('did:key:') :]}"
 

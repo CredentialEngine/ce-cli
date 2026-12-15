@@ -32,12 +32,15 @@ ce = "ce.main:cli"
 cloudwatch = ["boto3>=1.43.17", "watchtower>=3.4.0"]
 azure-logging = ["opencensus-ext-azure>=1.1.15"]
 dev = [
+    "build",
     "pytest>=8",
+    "pytest-cov",
+    "python-dotenv>=1",
     "pytest-mock>=3",
     "pytest-recording>=0.13",
-    "vcrpy>=6",
-    "python-dotenv>=1",
+    "ruff",
     "tox>=4",
+    "vcrpy>=6",
 ]
 
 [tool.setuptools_scm]

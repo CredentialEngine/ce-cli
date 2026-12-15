@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from _cassette import remember_outcome
+from _rsa import generate_rsa_private_key
 
 PUBLISHER_BASE = os.getenv("CE_PUBLISHER_BASE", "https://localhost:44330")
 ACCESS_TOKEN = os.getenv("CE_TEST_ACCESS_TOKEN", "")
@@ -64,6 +65,12 @@ def pytest_runtest_makereport(item, call):
     report = yield
     remember_outcome(item, report)
     return report
+
+
+@pytest.fixture(scope="session")
+def rsa_key():
+    """A default-size RSA key shared by tests that only need one identity."""
+    return generate_rsa_private_key()
 
 
 @pytest.fixture
