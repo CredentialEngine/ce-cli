@@ -7,6 +7,8 @@ import json
 import logging
 import re
 from datetime import UTC
+from functools import partial
+from types import SimpleNamespace
 from typing import Any
 
 import base58
@@ -16,46 +18,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
+from iir_client import ApiClient, Configuration
+from iir_client.api.iir_api_api import IIRApiApi
+from iir_client.models.create_challenges_request import CreateChallengesRequest
+from iir_client.models.pub_issuer_dto import PubIssuerDTO
+from iir_client.models.save_challenge_token_request import SaveChallengeTokenRequest
+from iir_client.models.validate_jwt_request import ValidateJwtRequest
 
-from ce.implementations.iir.api.iir_client import AuthenticatedClient
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_create_challenges import (
-    sync_detailed as create_challenges_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_get_organization_iir_detail import (
-    sync_detailed as get_organization_iir_detail_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_get_registry_resource import (
-    sync_detailed as get_registry_resource_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_is_user_a_member import (
-    sync_detailed as is_user_member_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_save_challenge_token import (
-    sync_detailed as save_challenge_token_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_submit_to_iir import (
-    sync_detailed as submit_to_iir_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_validate_jwt_signature import (
-    sync_detailed as validate_jwt_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_validate_key import (
-    sync_detailed as validate_did_key_sync,
-)
-from ce.implementations.iir.api.iir_client.api.iir_api.iir_api_validate_web import (
-    sync_detailed as validate_did_web_sync,
-)
-from ce.implementations.iir.api.iir_client.models.create_challenges_request import (
-    CreateChallengesRequest,
-)
-from ce.implementations.iir.api.iir_client.models.pub_issuer_dto import PubIssuerDTO
-from ce.implementations.iir.api.iir_client.models.save_challenge_token_request import (
-    SaveChallengeTokenRequest,
-)
-from ce.implementations.iir.api.iir_client.models.validate_jwt_request import (
-    ValidateJwtRequest,
-)
-from ce.implementations.iir.api.iir_client.types import UNSET
+from ce.implementations.utils.sdk_transport import serialize_request
 from ce.implementations.utils.user_agent import USER_AGENT
 
 CE_GUID_RE = re.compile(
@@ -82,14 +52,44 @@ DID_KEY_CODEC_MAP = {
 IIR_TASK = "IIR"
 
 
-def _client(token: str, base_url: str, ssl_verify: bool) -> AuthenticatedClient:
-    return AuthenticatedClient(
-        base_url=base_url.rstrip("/"),
-        token=token,
-        verify_ssl=ssl_verify,
-        headers={"User-Agent": USER_AGENT},
-        timeout=60.0,
+def _client(token: str, base_url: str, ssl_verify: bool) -> IIRApiApi:
+    config = Configuration(
+        host=base_url.rstrip("/"), access_token=token, verify_ssl=ssl_verify
     )
+    sdk = ApiClient(config)
+    sdk.user_agent = USER_AGENT
+    return IIRApiApi(sdk)
+
+
+def _call_sdk(operation: str, *args, client: IIRApiApi, body=None, **kwargs):
+    """Send a generated IIR request and retain the actual response shape."""
+    serializer = getattr(client, f"_{operation}_serialize")
+    if body is not None:
+        args = (*args, body)
+    request = serialize_request(serializer, *args, form=body is not None, **kwargs)
+    config = client.api_client.configuration
+    request["headers"]["Authorization"] = f"Bearer {config.access_token}"
+    with httpx2.Client(verify=config.verify_ssl, timeout=60.0) as http:
+        response = http.request(**request)
+    try:
+        parsed = response.json() if response.is_success else None
+    except ValueError:
+        parsed = None
+    return SimpleNamespace(status_code=response.status_code, parsed=parsed)
+
+
+# Keep the synchronous adapter boundary stable for callers and test mocks.
+is_user_member_sync = partial(_call_sdk, "i_ir_api_is_user_a_member")
+get_registry_resource_sync = partial(_call_sdk, "i_ir_api_get_registry_resource")
+get_organization_iir_detail_sync = partial(
+    _call_sdk, "i_ir_api_get_organization_iir_detail"
+)
+validate_did_key_sync = partial(_call_sdk, "i_ir_api_validate_key")
+validate_did_web_sync = partial(_call_sdk, "i_ir_api_validate_web")
+create_challenges_sync = partial(_call_sdk, "i_ir_api_create_challenges")
+validate_jwt_sync = partial(_call_sdk, "i_ir_api_validate_jwt_signature")
+save_challenge_token_sync = partial(_call_sdk, "i_ir_api_save_challenge_token")
+submit_to_iir_sync = partial(_call_sdk, "i_ir_api_submit_to_iir")
 
 
 def _parsed_to_dict(parsed: Any) -> dict:
@@ -425,8 +425,8 @@ def call_create_challenges(
             items = [c.to_dict() if hasattr(c, "to_dict") else dict(c) for c in data]
             return True, items, ""
 
-        single = data.to_dict() if hasattr(data, "to_dict") else None
-        if isinstance(single, dict):
+        single = _parsed_to_dict(data)
+        if single:
             return True, [single], ""
 
         return False, [], "createChallenges returned unexpected shape"
@@ -518,16 +518,16 @@ def call_submit_to_iir(
 ) -> tuple[bool, str]:
     from datetime import datetime
 
-    def _to_dt_or_unset(value: str):
+    def _to_optional_datetime(value: str):
         if not value:
-            return UNSET
+            return None
         try:
             return datetime.fromisoformat(value)
         except ValueError:
             try:
                 return datetime.strptime(value, "%Y-%m-%d")
             except ValueError:
-                return UNSET
+                return None
 
     try:
         client = _client(token, publisher_base, ssl_verify)
@@ -539,10 +539,10 @@ def call_submit_to_iir(
             legal_name=legal_name,
             credential_registry_uri=registry_uri,
             subject_web_page=subject_web_page,
-            logo_base_64=logo_base64 if logo_base64 else UNSET,
-            logo_uri=logo_uri if logo_uri else UNSET,
-            valid_from=_to_dt_or_unset(valid_from),
-            valid_until=_to_dt_or_unset(valid_until),
+            logo_base64=logo_base64 if logo_base64 else None,
+            logo_uri=logo_uri if logo_uri else None,
+            valid_from=_to_optional_datetime(valid_from),
+            valid_until=_to_optional_datetime(valid_until),
         )
 
         response = submit_to_iir_sync(client=client, body=body)

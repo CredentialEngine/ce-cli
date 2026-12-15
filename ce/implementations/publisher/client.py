@@ -14,34 +14,19 @@ import logging
 import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 from uuid import UUID
 
 import httpx2
-from publisher_client import AuthenticatedClient
-from publisher_client.api.project import (
-    get_projects,
-    get_projects_project_id,
-    get_projects_project_id_audit,
-    get_projects_project_id_iterations,
-    get_projects_project_id_iterations_iteration_id_files,
-    get_projects_project_id_iterations_iteration_id_validation_results,
-    get_projects_project_id_reviewers,
-    post_projects,
-    post_projects_project_id_abandon,
-    post_projects_project_id_approve,
-    post_projects_project_id_reviewers,
-    start_publish,
-    start_transform,
-    start_validation,
-)
+from publisher_client import ApiClient, Configuration
+from publisher_client.api.project_api import ProjectApi
 from publisher_client.models.add_project_reviewer_dto import (
     AddProjectReviewerDto,
 )
 from publisher_client.models.project_create_dto import ProjectCreateDto
 from publisher_client.models.project_type import ProjectType
 
+from ce.implementations.utils.sdk_transport import serialize_request
 from ce.implementations.utils.user_agent import USER_AGENT
 
 PUBLISHER_URL_ENV_VAR = "CE_PUBLISHER_API_URL"
@@ -113,20 +98,27 @@ class PublisherClient:
     ) -> None:
         self.access_token = access_token
         self.token_provider: Callable[..., str] | None = None
-        httpx_args: dict[str, Any] = (
-            {} if transport is None else {"transport": transport}
+        self.base_url = base_url.rstrip("/")
+        config = Configuration(
+            host=self.base_url, access_token=access_token, verify_ssl=verify
         )
-        self._api = AuthenticatedClient(
-            base_url=base_url.rstrip("/"),
-            token=access_token,
-            verify_ssl=verify,
-            timeout=httpx2.Timeout(timeout),
-            headers={"Accept": "application/json", "User-Agent": USER_AGENT},
-            httpx_args=httpx_args,
+        sdk = ApiClient(config)
+        sdk.user_agent = USER_AGENT
+        self._api = ProjectApi(sdk)
+        self._http = httpx2.Client(
+            base_url=self.base_url,
+            verify=verify,
+            timeout=timeout,
+            transport=transport,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": USER_AGENT,
+                "Authorization": f"Bearer {access_token}",
+            },
         )
 
     def close(self) -> None:
-        self._api.get_httpx_client().close()
+        self._http.close()
 
     def __enter__(self) -> PublisherClient:  # noqa: PYI034 - typing.Self needs Python 3.11
         return self
@@ -148,7 +140,8 @@ class PublisherClient:
         """
         project_type = ProjectType.APIPUBLISHING if jsonld else ProjectType.BULKUPLOAD
         created = self._json(
-            post_projects, body=ProjectCreateDto(name=name, project_type=project_type)
+            self._api._projects_post_serialize,
+            project_create_dto=ProjectCreateDto(name=name, project_type=project_type),
         )
         if not isinstance(created, dict) or "projectId" not in created:
             raise PublisherApiError(
@@ -157,13 +150,18 @@ class PublisherClient:
         return int(created["projectId"])
 
     def list_projects(self) -> list[dict[str, Any]]:
-        return self._json(get_projects) or []
+        return self._json(self._api._projects_get_serialize) or []
 
     def get_project(self, project_id: int) -> dict[str, Any]:
-        return self._json(get_projects_project_id, project_id)
+        return self._json(self._api._projects_project_id_get_serialize, project_id)
 
     def get_iterations(self, project_id: int) -> list[dict[str, Any]]:
-        return self._json(get_projects_project_id_iterations, project_id) or []
+        return (
+            self._json(
+                self._api._projects_project_id_iterations_get_serialize, project_id
+            )
+            or []
+        )
 
     def latest_iteration(self, project_id: int) -> dict[str, Any] | None:
         """The project's newest iteration, or None when it has none."""
@@ -177,7 +175,7 @@ class PublisherClient:
     ) -> list[dict[str, Any]]:
         return (
             self._json(
-                get_projects_project_id_iterations_iteration_id_files,
+                self._api._projects_project_id_iterations_iteration_id_files_get_serialize,
                 project_id,
                 iteration_id,
             )
@@ -190,7 +188,7 @@ class PublisherClient:
         """Findings as {file name: {finding type: [finding, ...]}}."""
         return (
             self._json(
-                get_projects_project_id_iterations_iteration_id_validation_results,
+                self._api._projects_project_id_iterations_iteration_id_validation_results_get_serialize,
                 project_id,
                 iteration_id,
                 limit_per_file=limit_per_file,
@@ -200,10 +198,18 @@ class PublisherClient:
 
     def get_audit(self, project_id: int) -> list[dict[str, Any]]:
         """The project's audit log, newest entry first."""
-        return self._json(get_projects_project_id_audit, project_id) or []
+        return (
+            self._json(self._api._projects_project_id_audit_get_serialize, project_id)
+            or []
+        )
 
     def get_reviewers(self, project_id: int) -> list[dict[str, Any]]:
-        return self._json(get_projects_project_id_reviewers, project_id) or []
+        return (
+            self._json(
+                self._api._projects_project_id_reviewers_get_serialize, project_id
+            )
+            or []
+        )
 
     # ------------------------------------------------------------------
     # Files
@@ -240,28 +246,32 @@ class PublisherClient:
     # ------------------------------------------------------------------
 
     def start_validation(self, project_id: int, iteration_id: int) -> None:
-        self._request(start_validation, project_id, iteration_id)
+        self._request(self._api._start_validation_serialize, project_id, iteration_id)
 
     def start_transform(self, project_id: int, iteration_id: int) -> None:
-        self._request(start_transform, project_id, iteration_id)
+        self._request(self._api._start_transform_serialize, project_id, iteration_id)
 
     def add_reviewer(
         self, project_id: int, user_id: str, *, required: bool = True
     ) -> None:
         self._request(
-            post_projects_project_id_reviewers,
+            self._api._projects_project_id_reviewers_post_serialize,
             project_id,
-            body=AddProjectReviewerDto(user_id=UUID(user_id), is_required=required),
+            add_project_reviewer_dto=AddProjectReviewerDto(
+                user_id=UUID(user_id), is_required=required
+            ),
         )
 
     def approve(self, project_id: int) -> None:
-        self._request(post_projects_project_id_approve, project_id)
+        self._request(self._api._projects_project_id_approve_post_serialize, project_id)
 
     def start_publish(self, project_id: int, iteration_id: int) -> None:
-        self._request(start_publish, project_id, iteration_id=iteration_id)
+        self._request(
+            self._api._start_publish_serialize, project_id, iteration_id=iteration_id
+        )
 
     def abandon(self, project_id: int) -> None:
-        self._request(post_projects_project_id_abandon, project_id)
+        self._request(self._api._projects_project_id_abandon_post_serialize, project_id)
 
     # ------------------------------------------------------------------
     # Transport
@@ -280,7 +290,7 @@ class PublisherClient:
             )
         except httpx2.HTTPError as exc:
             raise PublisherApiError(
-                f"Could not reach the Publisher at {self._api._base_url}: {exc}"
+                f"Could not reach the Publisher at {self.base_url}: {exc}"
             ) from exc
 
         _raise_for_status(label, response)
@@ -292,7 +302,7 @@ class PublisherClient:
             )
         return payload
 
-    def _json(self, endpoint: ModuleType, *args: Any, **kwargs: Any) -> Any:
+    def _json(self, endpoint: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         response, label = self._send(endpoint, *args, **kwargs)
         _raise_for_status(label, response)
 
@@ -308,7 +318,7 @@ class PublisherClient:
         return payload
 
     def _request(
-        self, endpoint: ModuleType, *args: Any, **kwargs: Any
+        self, endpoint: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> httpx2.Response:
         response, label = self._send(endpoint, *args, **kwargs)
         _raise_for_status(label, response)
@@ -318,7 +328,7 @@ class PublisherClient:
         logging.getLogger(__name__).debug(
             "Publisher API request: %s", request.get("method")
         )
-        client = self._api.get_httpx_client()
+        client = self._http
         if self.token_provider is None:
             return client.request(**request)
         for refresh in (False, True):
@@ -340,17 +350,17 @@ class PublisherClient:
         raise AssertionError("unreachable")
 
     def _send(
-        self, endpoint: ModuleType, *args: Any, **kwargs: Any
+        self, endpoint: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> tuple[httpx2.Response, str]:
         """Send the request the generated endpoint module builds."""
-        request = endpoint._get_kwargs(*args, **kwargs)
-        label = f"{str(request['method']).upper()} {request['url']}"
+        request = serialize_request(endpoint, *args, **kwargs)
+        label = f"{str(request['method']).upper()} {httpx2.URL(request['url']).path}"
 
         try:
             return self._authenticated_request(**request), label
         except httpx2.HTTPError as exc:
             raise PublisherApiError(
-                f"Could not reach the Publisher at {self._api._base_url}: {exc}"
+                f"Could not reach the Publisher at {self.base_url}: {exc}"
             ) from exc
 
 

@@ -46,11 +46,11 @@ dev = [
 [tool.setuptools_scm]
 
 [tool.setuptools]
-package-dir = { "" = ".", "publisher_client" = "src/sdks/publisher-api/generated-client/publisher_client", "consumer_api_client" = "src/sdks/consumer-api/generated-client/consumer_api_client" }
+package-dir = { "" = ".", "publisher_client" = "src/sdks/publisher-api/generated-client/publisher_client", "consumer_api_client" = "src/sdks/consumer-api/generated-client/consumer_api_client", "iir_client" = "src/sdks/iir-api/generated-client/iir_client" }
 
 [tool.setuptools.packages.find]
-where = [".", "src/sdks/publisher-api/generated-client", "src/sdks/consumer-api/generated-client"]
-include = ["ce*", "publisher_client*", "consumer_api_client*"]
+where = [".", "src/sdks/publisher-api/generated-client", "src/sdks/consumer-api/generated-client", "src/sdks/iir-api/generated-client"]
+include = ["ce*", "publisher_client*", "consumer_api_client*", "iir_client*"]
 
 [tool.pytest.ini_options]
 addopts = "--record-mode=none"
@@ -71,14 +71,8 @@ envlist = unit, integration
 skipsdist = true
 
 [testenv]
-deps =
-    pytest>=8
-    pytest-mock>=3
-    pytest-recording>=0.13
-    vcrpy>=6
-    python-dotenv>=1
 commands_pre =
-    pip install -e .
+    pip install -e ".[dev]"
 
 [testenv:unit]
 commands = pytest tests/ -m "not integration" --record-mode=none -s {posargs}
@@ -91,4 +85,4 @@ commands = pytest tests/ -m integration --record-mode=once -s {posargs}
 """
 [tool.ruff]
 force-exclude = true
-extend-exclude = ["src/sdks/**/generated-client", "ce/implementations/iir/api"]
+extend-exclude = ["src/sdks/**/generated-client"]
