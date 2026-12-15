@@ -1,7 +1,7 @@
 import pytest
 from click.testing import CliRunner
 
-from ce.commands.registry import registry_group
+from ce.cli import registry_group
 
 
 @pytest.mark.parametrize("option", ["--registry-url", "--consumer-url"])

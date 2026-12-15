@@ -2,8 +2,8 @@ from click.testing import CliRunner
 
 
 def test_persistent_logging(tmp_path, monkeypatch):
-    from ce.commands.logging import logging_group
-    from ce.config import context
+    from ce.cli import logging_group
+    from ce.implementations.config import context
 
     monkeypatch.setattr(context, "CONFIG_FILE", tmp_path / "config.json")
     monkeypatch.setattr(context, "ensure_config_dir", lambda: None)

@@ -19,7 +19,7 @@ from types import ModuleType
 import publisher_client.api
 import pytest
 
-from ce.iir.api.iir_client import api as iir_api
+from ce.implementations.iir.api.iir_client import api as iir_api
 
 pytestmark = pytest.mark.unit
 

@@ -1,5 +1,5 @@
 """
-Unit tests for ce.iir.did_ops.
+Unit tests for ce.implementations.iir.did_ops.
 Run with:
     pytest -m unit -s
 """
@@ -18,9 +18,9 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
-from ce.iir import did_ops
-from ce.iir.api.iir_client.types import UNSET
-from ce.iir.did_ops import (
+from ce.implementations.iir import did_ops
+from ce.implementations.iir.api.iir_client.types import UNSET
+from ce.implementations.iir.did_ops import (
     IIR_TASK,
     SUPPORTED_ALGORITHMS,
     _client,
@@ -94,7 +94,7 @@ def rsa_did_key(rsa_key):
 
 @pytest.fixture
 def rsa_did_key_enabled(monkeypatch):
-    monkeypatch.setattr("ce.iir.did_ops.RSA_DID_KEY_ENABLED", True)
+    monkeypatch.setattr("ce.implementations.iir.did_ops.RSA_DID_KEY_ENABLED", True)
 
 
 def _fake_response(status_code: int, parsed=None) -> SimpleNamespace:
@@ -441,7 +441,7 @@ class TestValidateVerificationMethod:
 
 class TestCallIsUserMember:
     def test_returns_true_when_valid_dict_payload(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, {"valid": True})
             ok, err = call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -449,7 +449,7 @@ class TestCallIsUserMember:
         assert ok and err == ""
 
     def test_object_payload_with_valid_true_succeeds(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, _ParsedObj(valid=True))
             ok, err = call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -457,7 +457,7 @@ class TestCallIsUserMember:
         assert ok and err == ""
 
     def test_object_payload_with_valid_false_fails(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, _ParsedObj(valid=False))
             ok, err = call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -466,7 +466,7 @@ class TestCallIsUserMember:
         assert "not a member" in err.lower()
 
     def test_http_error_yields_not_member_message(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(403, None)
             ok, err = call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -475,7 +475,8 @@ class TestCallIsUserMember:
 
     def test_handles_exception_gracefully(self):
         with patch(
-            "ce.iir.did_ops.is_user_member_sync", side_effect=RuntimeError("timeout")
+            "ce.implementations.iir.did_ops.is_user_member_sync",
+            side_effect=RuntimeError("timeout"),
         ):
             ok, err = call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -483,7 +484,7 @@ class TestCallIsUserMember:
         assert not ok and "timeout" in err
 
     def test_default_task_is_iir(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, {"valid": True})
             call_is_user_member(USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False)
             _, kwargs = mock_sync.call_args
@@ -491,7 +492,7 @@ class TestCallIsUserMember:
             assert kwargs["ctid"] == CTID
 
     def test_explicit_task_overrides_default(self):
-        with patch("ce.iir.did_ops.is_user_member_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.is_user_member_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, {"valid": True})
             call_is_user_member(
                 USER_ID, CTID, ACCESS_TOKEN, PUBLISHER_BASE, False, task="OTHER"
@@ -503,7 +504,9 @@ class TestCallIsUserMember:
 class TestCallGetRegistryResource:
     def test_returns_data_when_ctid_exists(self):
         body = _ParsedObj(ExistsInRegistry=True, Name="Acme", LegalName="Acme Corp")
-        with patch("ce.iir.did_ops.get_registry_resource_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_registry_resource_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, data, err = call_get_registry_resource(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -512,7 +515,9 @@ class TestCallGetRegistryResource:
         assert data["Name"] == "Acme"
 
     def test_returns_false_when_ctid_not_in_registry_dict_payload(self):
-        with patch("ce.iir.did_ops.get_registry_resource_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_registry_resource_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, {"ExistsInRegistry": False})
             ok, data, err = call_get_registry_resource(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -522,7 +527,9 @@ class TestCallGetRegistryResource:
         assert "not found" in err
 
     def test_400_falls_through_to_not_found_message(self):
-        with patch("ce.iir.did_ops.get_registry_resource_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_registry_resource_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(400, None)
             ok, data, err = call_get_registry_resource(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -532,7 +539,7 @@ class TestCallGetRegistryResource:
 
     def test_exception_returns_api_request_failed_message(self):
         with patch(
-            "ce.iir.did_ops.get_registry_resource_sync",
+            "ce.implementations.iir.did_ops.get_registry_resource_sync",
             side_effect=RuntimeError("conn refused"),
         ):
             ok, data, err = call_get_registry_resource(
@@ -548,7 +555,9 @@ class TestCallGetOrganizationIIRDetail:
             valid=True,
             data={"LegalName": "Acme Corp", "LogoUrl": "https://acme/logo.png"},
         )
-        with patch("ce.iir.did_ops.get_organization_iir_detail_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_organization_iir_detail_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, data, err = call_get_organization_iir_detail(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -558,7 +567,9 @@ class TestCallGetOrganizationIIRDetail:
         assert data["LogoUrl"] == "https://acme/logo.png"
 
     def test_valid_false_returns_failure(self):
-        with patch("ce.iir.did_ops.get_organization_iir_detail_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_organization_iir_detail_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, {"valid": False})
             ok, _data, err = call_get_organization_iir_detail(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -567,7 +578,9 @@ class TestCallGetOrganizationIIRDetail:
         assert "not available" in err.lower()
 
     def test_empty_envelope_returns_failure(self):
-        with patch("ce.iir.did_ops.get_organization_iir_detail_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_organization_iir_detail_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             ok, data, err = call_get_organization_iir_detail(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -576,7 +589,9 @@ class TestCallGetOrganizationIIRDetail:
         assert "empty" in err.lower()
 
     def test_missing_data_key_returns_empty_dict(self):
-        with patch("ce.iir.did_ops.get_organization_iir_detail_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.get_organization_iir_detail_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, {"valid": True})
             ok, data, err = call_get_organization_iir_detail(
                 CTID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -586,7 +601,7 @@ class TestCallGetOrganizationIIRDetail:
 
     def test_exception_returns_failure(self):
         with patch(
-            "ce.iir.did_ops.get_organization_iir_detail_sync",
+            "ce.implementations.iir.did_ops.get_organization_iir_detail_sync",
             side_effect=RuntimeError("network error"),
         ):
             ok, data, err = call_get_organization_iir_detail(
@@ -654,7 +669,7 @@ class TestMergeAutofill:
 class TestCallValidateDidKey:
     def test_returns_verification_method_ids_on_success(self):
         body = _ParsedObj(VerificationMethodIds=[ED25519_KID])
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, data, err = call_validate_did_key(
                 ED25519_DID_KEY, "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -663,7 +678,7 @@ class TestCallValidateDidKey:
         assert ED25519_KID in data["VerificationMethodIds"]
 
     def test_400_returns_generic_failure_message(self):
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             mock_sync.return_value = _fake_response(400, None)
             ok, data, err = call_validate_did_key(
                 "did:key:bad", "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -675,7 +690,7 @@ class TestCallValidateDidKey:
 class TestCallValidateDidWeb:
     def test_success(self):
         body = _ParsedObj(VerificationMethodIds=["did:web:example.com#key-1"])
-        with patch("ce.iir.did_ops.validate_did_web_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_web_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, data, err = call_validate_did_web(
                 "did:web:example.com", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -684,7 +699,7 @@ class TestCallValidateDidWeb:
         assert data["VerificationMethodIds"] == ["did:web:example.com#key-1"]
 
     def test_502_means_remote_did_document_unreachable(self):
-        with patch("ce.iir.did_ops.validate_did_web_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_web_sync") as mock_sync:
             mock_sync.return_value = _fake_response(502, None)
             ok, data, err = call_validate_did_web(
                 "did:web:example.com", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -696,7 +711,7 @@ class TestCallValidateDidWeb:
 class TestCallValidateDid:
     def test_did_key_path_returns_vm_ids(self):
         body = _ParsedObj(VerificationMethodIds=[ED25519_KID])
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, vm_ids, data, err = call_validate_did(
                 ED25519_DID_KEY, "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -707,7 +722,7 @@ class TestCallValidateDid:
 
     def test_did_web_path_returns_vm_ids(self):
         body = _ParsedObj(VerificationMethodIds=["did:web:example.com#key-1"])
-        with patch("ce.iir.did_ops.validate_did_web_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_web_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, vm_ids, _data, err = call_validate_did(
                 "did:web:example.com", "", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -724,7 +739,7 @@ class TestCallValidateDid:
         assert "unrecognised" in err
 
     def test_did_key_with_bad_prefix_short_circuits(self):
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             ok, vm_ids, _, err = call_validate_did(
                 "did:key:zXXXunknown", "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
             )
@@ -733,7 +748,7 @@ class TestCallValidateDid:
         mock_sync.assert_not_called()
 
     def test_rsa_did_key_short_circuits_while_hidden(self, rsa_did_key):
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             ok, vm_ids, _, err = call_validate_did(
                 rsa_did_key, "RS256", ACCESS_TOKEN, PUBLISHER_BASE, False
             )
@@ -747,7 +762,7 @@ class TestCallValidateDid:
     @pytest.mark.usefixtures("rsa_did_key_enabled")
     def test_rsa_did_key_passes_rs256_to_api(self, rsa_did_key):
         body = _ParsedObj(VerificationMethodIds=[rsa_did_key])
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, body)
             ok, vm_ids, _, err = call_validate_did(
                 rsa_did_key, "RS256", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -758,7 +773,7 @@ class TestCallValidateDid:
 
     @pytest.mark.usefixtures("rsa_did_key_enabled")
     def test_rsa_did_key_declared_ed25519_short_circuits(self, rsa_did_key):
-        with patch("ce.iir.did_ops.validate_did_key_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_key_sync") as mock_sync:
             ok, vm_ids, _, err = call_validate_did(
                 rsa_did_key, "Ed25519", ACCESS_TOKEN, PUBLISHER_BASE, False
             )
@@ -767,7 +782,7 @@ class TestCallValidateDid:
         mock_sync.assert_not_called()
 
     def test_missing_vm_ids_returns_empty_list_not_none(self):
-        with patch("ce.iir.did_ops.validate_did_web_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_did_web_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, _ParsedObj(somethingElse=True))
             ok, vm_ids, _, err = call_validate_did(
                 "did:web:example.com", "", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -789,7 +804,9 @@ class TestCallCreateChallenges:
         )
 
     def test_returns_list_on_success(self):
-        with patch("ce.iir.did_ops.create_challenges_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.create_challenges_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(
                 200,
                 [
@@ -811,7 +828,9 @@ class TestCallCreateChallenges:
 
     def test_passes_all_vm_ids_in_single_request(self):
         vm_ids = [f"{ED25519_DID_KEY}#k1", f"{ED25519_DID_KEY}#k2"]
-        with patch("ce.iir.did_ops.create_challenges_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.create_challenges_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, [self._challenge_body()])
             call_create_challenges(CTID, vm_ids, ACCESS_TOKEN, PUBLISHER_BASE, False)
             _, kwargs = mock_sync.call_args
@@ -821,7 +840,9 @@ class TestCallCreateChallenges:
             assert body.ctid == CTID
 
     def test_empty_vm_ids_short_circuits_without_api_call(self):
-        with patch("ce.iir.did_ops.create_challenges_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.create_challenges_sync"
+        ) as mock_sync:
             ok, data, err = call_create_challenges(
                 CTID, [], ACCESS_TOKEN, PUBLISHER_BASE, False
             )
@@ -830,7 +851,9 @@ class TestCallCreateChallenges:
         mock_sync.assert_not_called()
 
     def test_empty_response_list_is_an_error(self):
-        with patch("ce.iir.did_ops.create_challenges_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.create_challenges_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, [])
             ok, data, err = call_create_challenges(
                 CTID, [ED25519_KID], ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -839,7 +862,9 @@ class TestCallCreateChallenges:
         assert "empty" in err
 
     def test_400_returns_generic_failure_message(self):
-        with patch("ce.iir.did_ops.create_challenges_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.create_challenges_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(400, None)
             ok, data, err = call_create_challenges(
                 CTID, ["bad-vm"], ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -850,7 +875,7 @@ class TestCallCreateChallenges:
 
 class TestCallVerifyJwtSignature:
     def test_success(self):
-        with patch("ce.iir.did_ops.validate_jwt_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_jwt_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             ok, err = call_verify_jwt_signature(
                 "proof.jwt.token", CHALLENGE_UUID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -858,7 +883,7 @@ class TestCallVerifyJwtSignature:
         assert ok and err == ""
 
     def test_404_means_challenge_expired_or_missing(self):
-        with patch("ce.iir.did_ops.validate_jwt_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_jwt_sync") as mock_sync:
             mock_sync.return_value = _fake_response(404, None)
             ok, err = call_verify_jwt_signature(
                 "proof.jwt.token", CHALLENGE_UUID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -866,7 +891,7 @@ class TestCallVerifyJwtSignature:
         assert not ok and err == "Challenge not found"
 
     def test_400_returns_generic_failure_message(self):
-        with patch("ce.iir.did_ops.validate_jwt_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.validate_jwt_sync") as mock_sync:
             mock_sync.return_value = _fake_response(400, None)
             ok, err = call_verify_jwt_signature(
                 "bad.jwt", CHALLENGE_UUID, ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -876,7 +901,9 @@ class TestCallVerifyJwtSignature:
 
 class TestCallSaveChallengeToken:
     def test_success(self):
-        with patch("ce.iir.did_ops.save_challenge_token_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.save_challenge_token_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             ok, err = call_save_challenge_token(
                 CTID, CHALLENGE_UUID, "proof.jwt", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -884,7 +911,9 @@ class TestCallSaveChallengeToken:
         assert ok and err == ""
 
     def test_400_returns_generic_failure_message(self):
-        with patch("ce.iir.did_ops.save_challenge_token_sync") as mock_sync:
+        with patch(
+            "ce.implementations.iir.did_ops.save_challenge_token_sync"
+        ) as mock_sync:
             mock_sync.return_value = _fake_response(400, None)
             ok, err = call_save_challenge_token(
                 CTID, CHALLENGE_UUID, "bad.jwt", ACCESS_TOKEN, PUBLISHER_BASE, False
@@ -907,19 +936,19 @@ class TestCallSubmitToIir:
         )
 
     def test_success(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             ok, err = call_submit_to_iir(*self._base_args())
         assert ok and err == ""
 
     def test_409_means_did_already_registered(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(409, None)
             ok, err = call_submit_to_iir(*self._base_args())
         assert not ok and err == "Did already exists"
 
     def test_iso_strings_become_datetime_objects_on_dto(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(
                 *self._base_args(),
@@ -934,7 +963,7 @@ class TestCallSubmitToIir:
             assert body.valid_until == datetime(2025, 1, 1, tzinfo=UTC)
 
     def test_yyyy_mm_dd_dates_also_parse(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(
                 *self._base_args(), valid_from="2024-06-15", valid_until="2025-06-15"
@@ -945,7 +974,7 @@ class TestCallSubmitToIir:
             assert body.valid_from.year == 2024 and body.valid_from.month == 6
 
     def test_empty_optional_fields_are_unset_not_none(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(*self._base_args())
             _, kwargs = mock_sync.call_args
@@ -956,7 +985,7 @@ class TestCallSubmitToIir:
             assert body.valid_until is UNSET
 
     def test_dto_to_dict_does_not_crash_on_empty_optionals(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(*self._base_args())
             _, kwargs = mock_sync.call_args
@@ -968,7 +997,7 @@ class TestCallSubmitToIir:
             assert "LogoBase64" not in d
 
     def test_invalid_date_string_falls_back_to_unset(self):
-        with patch("ce.iir.did_ops.submit_to_iir_sync") as mock_sync:
+        with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(
                 *self._base_args(), valid_from="garbage-date", valid_until=""

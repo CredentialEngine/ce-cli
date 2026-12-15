@@ -1,29 +1,19 @@
-from ce.config.context import (
-    CLIConfig,
-    Environment,
-    get_current_environment,
-    load_cli_config,
-    require_environment,
-    save_cli_config,
-)
-from ce.config.settings import (
-    StoredTokens,
-    delete_tokens,
-    ensure_config_dir,
-    load_tokens,
-    save_tokens,
-)
+from __future__ import annotations
 
-__all__ = [
-    "CLIConfig",
-    "Environment",
-    "StoredTokens",
-    "delete_tokens",
-    "ensure_config_dir",
-    "get_current_environment",
-    "load_cli_config",
-    "load_tokens",
-    "require_environment",
-    "save_cli_config",
-    "save_tokens",
-]
+import click
+
+from ce.config.get import main as get_command
+from ce.config.list import main as list_command
+from ce.config.reset import main as reset_command
+from ce.config.set import main as set_command
+
+
+@click.group("config")
+def main() -> None:
+    """Manage CE CLI configuration."""
+
+
+main.add_command(set_command, name="set")
+main.add_command(get_command, name="get")
+main.add_command(list_command, name="list")
+main.add_command(reset_command, name="reset")

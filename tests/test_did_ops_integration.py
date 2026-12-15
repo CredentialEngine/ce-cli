@@ -1,5 +1,5 @@
 """
-Integration tests for ce.iir.did_ops.
+Integration tests for ce.implementations.iir.did_ops.
 
 Offline replay uses public test identifiers from the checked-in cassettes.
 Live recording alone reads .env.test and requires live credentials.
@@ -27,7 +27,7 @@ import pytest
 import yaml
 from dotenv import load_dotenv
 
-from ce.iir.did_ops import (
+from ce.implementations.iir.did_ops import (
     call_create_challenges,
     call_get_organization_iir_detail,
     call_get_registry_resource,

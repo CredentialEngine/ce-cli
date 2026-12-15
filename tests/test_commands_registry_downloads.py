@@ -3,13 +3,13 @@ from unittest.mock import Mock
 import pytest
 from click.testing import CliRunner
 
-from ce.commands.registry import registry_group
+from ce.cli import registry_group
 
 
 def test_commands_forward_arguments(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(
-        "ce.commands.registry_downloads.execute",
+        "ce.implementations.registry.downloads.execute",
         lambda *a, **kw: calls.append((a[1:], kw)),
     )
     runner = CliRunner()
@@ -47,7 +47,8 @@ def test_commands_forward_arguments(monkeypatch, tmp_path):
 def test_registry_version_option(monkeypatch, command):
     calls = []
     monkeypatch.setattr(
-        "ce.commands.registry_downloads.execute", lambda *a, **kw: calls.append(a[1:])
+        "ce.implementations.registry.downloads.execute",
+        lambda *a, **kw: calls.append(a[1:]),
     )
     runner = CliRunner()
     for args, expected in [([], "latest"), (["--version", "2026-11-25"], "2026-11-25")]:
@@ -88,7 +89,8 @@ def test_target_location_default(monkeypatch):
 
     calls = []
     monkeypatch.setattr(
-        "ce.commands.registry_downloads.execute", lambda *a, **kw: calls.append(kw)
+        "ce.implementations.registry.downloads.execute",
+        lambda *a, **kw: calls.append(kw),
     )
     runner = CliRunner()
     for args in (
@@ -103,7 +105,8 @@ def test_target_location_default(monkeypatch):
 def test_get_requires_explicit_selection(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "ce.commands.registry_downloads.execute", lambda *a, **kw: calls.append(kw)
+        "ce.implementations.registry.downloads.execute",
+        lambda *a, **kw: calls.append(kw),
     )
     runner = CliRunner()
     for args in (
@@ -122,7 +125,7 @@ def test_get_requires_explicit_selection(monkeypatch):
 
 
 def test_registry_get_has_no_org_ctid_option(monkeypatch):
-    monkeypatch.setattr("ce.commands.registry_downloads.execute", Mock())
+    monkeypatch.setattr("ce.implementations.registry.downloads.execute", Mock())
     runner = CliRunner()
 
     result = runner.invoke(

@@ -10,10 +10,10 @@ import httpx2
 import pytest
 from consumer_api_client.exceptions import ApiException
 
-from ce.account import orgs
-from ce.account.selected_org import SelectedOrg, save_selected_org
-from ce.config import settings
-from ce.registry import downloads
+from ce.implementations.accounts import orgs
+from ce.implementations.accounts.selected_org import SelectedOrg, save_selected_org
+from ce.implementations.config import settings
+from ce.implementations.registry import downloads
 
 pytestmark = pytest.mark.unit
 
@@ -197,7 +197,8 @@ def registry_sdk(monkeypatch):
     )
     monkeypatch.setattr(downloads, "require_api_token", Mock(return_value="fixture"))
     monkeypatch.setattr(
-        "ce.registry.api.require_api_token", Mock(return_value="fixture")
+        "ce.implementations.registry.api.require_api_token",
+        Mock(return_value="fixture"),
     )
     monkeypatch.setattr(downloads, "ExportApi", Mock(return_value=api))
     monkeypatch.setattr(downloads, "SchemaApi", Mock(return_value=api))

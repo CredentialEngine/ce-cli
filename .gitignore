@@ -1,7 +1,7 @@
 # Virtual environment
 .venv/
-venv/
-env/
+/venv/
+/env/
 
 # Python
 __pycache__/
@@ -9,17 +9,21 @@ __pycache__/
 *.pyo
 *.pyd
 *.egg-info/
-dist/
-build/
-
-# VS Code
-.vscode/
-!.vscode/settings.json
+/dist/
+/build/
 
 # PyInstaller
 *.spec
-dist/
-build/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
 
 # CLI config (user-specific)
 .ce/
@@ -27,4 +31,4 @@ build/
 # Misc
 .env
 *.log
-node_modules
+node_modules/
