@@ -306,6 +306,8 @@ The commands call the Publisher through a client generated from its Swagger docu
 a Publisher feature flag that is off by default; ce-cli does not offer it, and a client generated while it is off has
 no call for it.
 
+The generated IIR API client is located in `src/sdks/iir-api/generated-client/iir_client`, alongside the Publisher and Consumer SDKs. See [IIR SDK regeneration](src/sdks/iir-api/README.md) for its Swagger document and generation instructions. The root package installs all three SDKs.
+
 ## Project structure
 
 ```

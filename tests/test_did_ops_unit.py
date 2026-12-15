@@ -19,7 +19,6 @@ pytestmark = pytest.mark.unit
 
 
 from ce.implementations.iir import did_ops
-from ce.implementations.iir.api.iir_client.types import UNSET
 from ce.implementations.iir.did_ops import (
     IIR_TASK,
     SUPPORTED_ALGORITHMS,
@@ -171,9 +170,9 @@ def ed25519_keypair():
 class TestClient:
     def test_client_strips_trailing_slash(self):
         client = _client(ACCESS_TOKEN, PUBLISHER_BASE + "/", ssl_verify=False)
-        assert client._base_url == PUBLISHER_BASE
-        assert client.token == ACCESS_TOKEN
-        assert client._verify_ssl is False
+        assert client.api_client.configuration.host == PUBLISHER_BASE
+        assert client.api_client.configuration.access_token == ACCESS_TOKEN
+        assert client.api_client.configuration.verify_ssl is False
 
 
 class TestParsedToDict:
@@ -973,16 +972,16 @@ class TestCallSubmitToIir:
             assert isinstance(body.valid_from, datetime)
             assert body.valid_from.year == 2024 and body.valid_from.month == 6
 
-    def test_empty_optional_fields_are_unset_not_none(self):
+    def test_empty_optional_fields_are_none(self):
         with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(*self._base_args())
             _, kwargs = mock_sync.call_args
             body = kwargs["body"]
-            assert body.logo_uri is UNSET
-            assert body.logo_base_64 is UNSET
-            assert body.valid_from is UNSET
-            assert body.valid_until is UNSET
+            assert body.logo_uri is None
+            assert body.logo_base64 is None
+            assert body.valid_from is None
+            assert body.valid_until is None
 
     def test_dto_to_dict_does_not_crash_on_empty_optionals(self):
         with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
@@ -996,7 +995,7 @@ class TestCallSubmitToIir:
             assert "LogoUri" not in d
             assert "LogoBase64" not in d
 
-    def test_invalid_date_string_falls_back_to_unset(self):
+    def test_invalid_date_string_falls_back_to_none(self):
         with patch("ce.implementations.iir.did_ops.submit_to_iir_sync") as mock_sync:
             mock_sync.return_value = _fake_response(200, None)
             call_submit_to_iir(
@@ -1004,7 +1003,7 @@ class TestCallSubmitToIir:
             )
             _, kwargs = mock_sync.call_args
             body = kwargs["body"]
-            assert body.valid_from is UNSET
+            assert body.valid_from is None
 
 
 class TestHelpers:

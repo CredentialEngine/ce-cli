@@ -7,7 +7,6 @@ Run with:
 from __future__ import annotations
 
 import base64
-import importlib.util
 import json
 from pathlib import Path
 from typing import Any
@@ -25,24 +24,6 @@ from ce.implementations.publisher.client import (
     resolve_publisher_url,
 )
 from ce.publisher import main as publisher_group
-
-
-def _load_keep_json_content():
-    """prepare_openapi.py sits beside the SDK's swagger.json, outside the ce package."""
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "src"
-        / "sdks"
-        / "publisher-api"
-        / "prepare_openapi.py"
-    )
-    spec = importlib.util.spec_from_file_location("publisher_prepare_openapi", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.keep_json_content
-
-
-keep_json_content = _load_keep_json_content()
 
 pytestmark = pytest.mark.unit
 
@@ -723,33 +704,6 @@ def test_the_client_has_no_call_for_the_legacy_registry_assistant() -> None:
     assert names.isdisjoint(
         {"assistant", "format_resource", "add_resource", "complete"}
     )
-
-
-def test_keep_json_content_drops_the_other_content_types() -> None:
-    document = {
-        "paths": {
-            "/a": {
-                "post": {
-                    "requestBody": {
-                        "content": {"text/json": {}, "application/json": {"x": 1}}
-                    },
-                    "responses": {
-                        "200": {
-                            "content": {"text/plain": {}, "application/json": {"y": 2}}
-                        },
-                        "204": {},
-                        "415": {"content": {"application/zip": {}}},
-                    },
-                }
-            }
-        }
-    }
-
-    operation = keep_json_content(document)["paths"]["/a"]["post"]
-
-    assert operation["requestBody"]["content"] == {"application/json": {"x": 1}}
-    assert operation["responses"]["200"]["content"] == {"application/json": {"y": 2}}
-    assert operation["responses"]["415"]["content"] == {"application/zip": {}}
 
 
 # --- commands -----------------------------------------------------------------

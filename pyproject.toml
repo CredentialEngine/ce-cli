@@ -9,48 +9,48 @@ description = "Credential Engine CLI - Internal platform management tool"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "click>=8.1",
-    "Authlib>=1.9",
-    "httpx2>=2.16,<3",
-    "keyring>=25",
-    "rich>=13",
-    "pydantic>=2.11",
-    "pydantic-settings>=2",
-    "truststore>=0.9",
-    "base58>=2.1",
-    "PyJWT>=2.8",
-    "cryptography>=41",
-    "attrs>=22.2.0",
-    "python-dateutil>=2.8.2,<3.0.0",
-    "typing-extensions>=4.7.1",
+    "click>=8.5.1",
+    "Authlib>=1.9.11",
+    "httpx2>=2.18.1,<3",
+    "keyring>=25.7.0",
+    "rich>=15.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "truststore>=0.10.5",
+    "base58>=2.2.0",
+    "PyJWT>=2.15.1",
+    "cryptography>=51.0.1",
+    "attrs>=26.1.0",
+    "python-dateutil>=2.9.0.post0,<3.0.0",
+    "typing-extensions>=4.16.0",
 ]
 
 [project.scripts]
 ce = "ce.cli:cli"
 
 [project.optional-dependencies]
-cloudwatch = ["boto3>=1.43.17", "watchtower>=3.4.0"]
+cloudwatch = ["boto3>=1.45.1", "watchtower>=3.4.0"]
 azure-logging = ["opencensus-ext-azure>=1.1.15"]
 dev = [
-    "build",
-    "pytest>=8",
-    "pytest-cov",
-    "python-dotenv>=1",
-    "pytest-mock>=3",
-    "pytest-recording>=0.13",
-    "ruff",
-    "tox>=4",
-    "vcrpy>=6",
+    "build>=1.6.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "python-dotenv>=1.2.4",
+    "pytest-mock>=3.17.0",
+    "pytest-recording>=0.15.0",
+    "ruff>=0.17.7",
+    "tox>=4.69.1",
+    "vcrpy>=9.4.2",
 ]
 
 [tool.setuptools_scm]
 
 [tool.setuptools]
-package-dir = { "" = ".", "publisher_client" = "src/sdks/publisher-api/generated-client/publisher_client", "consumer_api_client" = "src/sdks/consumer-api/generated-client/consumer_api_client" }
+package-dir = { "" = ".", "publisher_client" = "src/sdks/publisher-api/generated-client/publisher_client", "consumer_api_client" = "src/sdks/consumer-api/generated-client/consumer_api_client", "iir_client" = "src/sdks/iir-api/generated-client/iir_client" }
 
 [tool.setuptools.packages.find]
-where = [".", "src/sdks/publisher-api/generated-client", "src/sdks/consumer-api/generated-client"]
-include = ["ce*", "publisher_client*", "consumer_api_client*"]
+where = [".", "src/sdks/publisher-api/generated-client", "src/sdks/consumer-api/generated-client", "src/sdks/iir-api/generated-client"]
+include = ["ce*", "publisher_client*", "consumer_api_client*", "iir_client*"]
 
 [tool.pytest.ini_options]
 addopts = "--record-mode=none"
@@ -71,14 +71,8 @@ envlist = unit, integration
 skipsdist = true
 
 [testenv]
-deps =
-    pytest>=8
-    pytest-mock>=3
-    pytest-recording>=0.13
-    vcrpy>=6
-    python-dotenv>=1
 commands_pre =
-    pip install -e .
+    pip install -e ".[dev]"
 
 [testenv:unit]
 commands = pytest tests/ -m "not integration" --record-mode=none -s {posargs}
@@ -91,4 +85,4 @@ commands = pytest tests/ -m integration --record-mode=once -s {posargs}
 """
 [tool.ruff]
 force-exclude = true
-extend-exclude = ["src/sdks/**/generated-client", "ce/implementations/iir/api"]
+extend-exclude = ["src/sdks/**/generated-client"]

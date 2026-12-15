@@ -16,10 +16,10 @@ import pkgutil
 import typing
 from types import ModuleType
 
+import consumer_api_client.api
+import iir_client.api
 import publisher_client.api
 import pytest
-
-from ce.implementations.iir.api.iir_client import api as iir_api
 
 pytestmark = pytest.mark.unit
 
@@ -34,16 +34,24 @@ def endpoint_modules(package: ModuleType) -> list[ModuleType]:
 
 
 @pytest.mark.parametrize(
-    "package", [publisher_client.api, iir_api], ids=["publisher", "iir"]
+    "package",
+    [publisher_client.api, iir_client.api, consumer_api_client.api],
+    ids=["publisher", "iir", "consumer"],
 )
 def test_the_type_hints_of_every_endpoint_resolve(package: ModuleType) -> None:
     modules = endpoint_modules(package)
     assert modules, "no endpoint modules found"
 
     for module in modules:
-        for name, function in vars(module).items():
-            if inspect.isfunction(function) and function.__module__ == module.__name__:
+        classes = [
+            cls
+            for cls in vars(module).values()
+            if inspect.isclass(cls) and cls.__module__ == module.__name__
+        ]
+        assert classes, f"No generated API class in {module.__name__}"
+        for cls in classes:
+            for name, function in inspect.getmembers(cls, inspect.isfunction):
                 try:
                     typing.get_type_hints(function)
                 except NameError as error:
-                    pytest.fail(f"{module.__name__}.{name}: {error}")
+                    pytest.fail(f"{cls.__name__}.{name}: {error}")
