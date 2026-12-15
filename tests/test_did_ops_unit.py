@@ -81,13 +81,10 @@ def _did_key_for(codec: int, key_bytes: bytes) -> str:
 
 
 @pytest.fixture(scope="session")
-def rsa_did_key():
+def rsa_did_key(rsa_key):
     from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric import rsa
 
-    public_key = rsa.generate_private_key(
-        public_exponent=65537, key_size=2048
-    ).public_key()
+    public_key = rsa_key.public_key()
     der = public_key.public_bytes(
         encoding=serialization.Encoding.DER,
         format=serialization.PublicFormat.PKCS1,
@@ -349,7 +346,11 @@ class TestValidateDidKeyPrefix:
 
     @pytest.mark.usefixtures("rsa_did_key_enabled")
     def test_rsa_did_key_matches_rs256(self, rsa_did_key):
-        assert rsa_did_key.startswith("did:key:z4MX")
+        import base58
+
+        assert rsa_did_key.startswith("did:key:z")
+        encoded = base58.b58decode(rsa_did_key.removeprefix("did:key:z"))
+        assert encoded.startswith(_uvarint(0x1205))
         ok, err = validate_did_key_prefix(rsa_did_key, "RS256")
         assert ok and err == ""
 

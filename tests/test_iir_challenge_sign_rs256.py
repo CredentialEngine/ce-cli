@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 import click
 import httpx2
 import pytest
+from _rsa import generate_rsa_private_key
 
 pytestmark = pytest.mark.unit
 
@@ -140,17 +141,8 @@ def _write_json(path: Path, obj) -> Path:
 
 
 @pytest.fixture(scope="session")
-def rsa_key():
-    from cryptography.hazmat.primitives.asymmetric import rsa
-
-    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
-
-
-@pytest.fixture(scope="session")
 def other_rsa_key():
-    from cryptography.hazmat.primitives.asymmetric import rsa
-
-    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    return generate_rsa_private_key()
 
 
 @pytest.fixture(scope="session")
@@ -231,7 +223,7 @@ class TestLoadPrivateKey:
         from cryptography.hazmat.primitives import serialization
 
         text = _pem(rsa_key, serialization.PrivateFormat.PKCS8).decode()
-        assert _load_private_key_from_text(text).key_size == 2048
+        assert _load_private_key_from_text(text).key_size == rsa_key.key_size
 
     def test_text_with_literal_backslash_n(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
@@ -241,7 +233,7 @@ class TestLoadPrivateKey:
             .decode()
             .replace("\n", "\\n")
         )
-        assert _load_private_key_from_text(text).key_size == 2048
+        assert _load_private_key_from_text(text).key_size == rsa_key.key_size
 
     def test_text_bare_base64_body(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
@@ -253,7 +245,7 @@ class TestLoadPrivateKey:
             .splitlines()
             if "-----" not in line
         )
-        assert _load_private_key_from_text(body).key_size == 2048
+        assert _load_private_key_from_text(body).key_size == rsa_key.key_size
 
     def test_text_garbage_rejected(self):
         with pytest.raises(ValueError, match="neither PEM nor base64"):
@@ -266,21 +258,27 @@ class TestLoadSigningKey:
 
         path = tmp_path / "rsa.pem"
         path.write_bytes(_pem(rsa_key, serialization.PrivateFormat.PKCS8))
-        assert _load_signing_key(str(path), None).key_size == 2048
+        assert _load_signing_key(str(path), None).key_size == rsa_key.key_size
 
     def test_text(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
 
         text = _pem(rsa_key, serialization.PrivateFormat.TraditionalOpenSSL).decode()
-        assert _load_signing_key(None, text).key_size == 2048
+        assert _load_signing_key(None, text).key_size == rsa_key.key_size
+
+    def test_legacy_2048_bit_key_accepted(self):
+        from cryptography.hazmat.primitives import serialization
+
+        # Production still accepts legacy RSA keys; only test defaults changed.
+        legacy_key = generate_rsa_private_key(key_size=2048)
+        text = _pem(legacy_key, serialization.PrivateFormat.PKCS8).decode()
+        assert _load_signing_key(None, text).key_size == legacy_key.key_size
 
     def test_small_key_rejected(self, tmp_path):
         from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa
 
         # Intentionally insecure RSA key to test minimum key-size enforcement.
-        # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
-        small = rsa.generate_private_key(public_exponent=65537, key_size=1024)
+        small = generate_rsa_private_key(key_size=1024)
         path = tmp_path / "small.pem"
         path.write_bytes(_pem(small, serialization.PrivateFormat.PKCS8))
         with pytest.raises(click.ClickException, match="2048"):
@@ -314,8 +312,13 @@ class TestPublicKeyFromDidKey:
             == rsa_key.public_key().public_numbers()
         )
 
-    def test_did_starts_with_z4mx(self, rsa_key):
-        assert _rsa_did_key(rsa_key.public_key()).startswith("did:key:z4MX")
+    def test_did_contains_rsa_multicodec(self, rsa_key):
+        import base58
+
+        did = _rsa_did_key(rsa_key.public_key())
+        assert did.startswith("did:key:z")
+        encoded = base58.b58decode(did.removeprefix("did:key:z"))
+        assert encoded.startswith(RSA_MULTICODEC_PREFIX)
 
     def test_wrong_fragment_rejected(self, rsa_key):
         did = _rsa_did_key(rsa_key.public_key())
@@ -533,7 +536,7 @@ class TestSignPayload:
     def test_signature_is_modulus_length(self, rsa_key, rsa_kid, challenge_payload):
         segment = _sign_payload(rsa_key, rsa_kid, challenge_payload).split(".")[2]
         signature = base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
-        assert len(signature) == 256
+        assert len(signature) == rsa_key.key_size // 8
 
 
 class TestVerifySignatureOnly:
@@ -621,13 +624,13 @@ class TestLoadPrivateKeyArgument:
 
         path = tmp_path / "rsa.pem"
         path.write_bytes(_pem(rsa_key, serialization.PrivateFormat.PKCS8))
-        assert load_private_key_argument(str(path)).key_size == 2048
+        assert load_private_key_argument(str(path)).key_size == rsa_key.key_size
 
     def test_pem_text(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
 
         text = _pem(rsa_key, serialization.PrivateFormat.PKCS8).decode()
-        assert load_private_key_argument(text).key_size == 2048
+        assert load_private_key_argument(text).key_size == rsa_key.key_size
 
     def test_pem_text_with_literal_backslash_n(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
@@ -637,7 +640,7 @@ class TestLoadPrivateKeyArgument:
             .decode()
             .replace("\n", "\\n")
         )
-        assert load_private_key_argument(text).key_size == 2048
+        assert load_private_key_argument(text).key_size == rsa_key.key_size
 
     def test_bare_base64_body(self, rsa_key):
         from cryptography.hazmat.primitives import serialization
@@ -649,7 +652,7 @@ class TestLoadPrivateKeyArgument:
             .splitlines()
             if "-----" not in line
         )
-        assert load_private_key_argument(body).key_size == 2048
+        assert load_private_key_argument(body).key_size == rsa_key.key_size
 
     def test_missing_file(self, tmp_path):
         with pytest.raises(
@@ -676,17 +679,12 @@ class TestLoadPrivateKeyArgument:
 
     def test_small_key_rejected(self, tmp_path):
         from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa
 
         path = tmp_path / "small.pem"
         path.write_bytes(
             _pem(
                 # Intentionally insecure RSA key to test rejection.
-                rsa.generate_private_key(
-                    public_exponent=65537,
-                    # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
-                    key_size=1024,
-                ),
+                generate_rsa_private_key(key_size=1024),
                 serialization.PrivateFormat.PKCS8,
             )
         )

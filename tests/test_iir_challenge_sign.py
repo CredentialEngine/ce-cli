@@ -88,13 +88,6 @@ def ed25519_keys():
 
 
 @pytest.fixture(scope="session")
-def rsa_key():
-    from cryptography.hazmat.primitives.asymmetric import rsa
-
-    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
-
-
-@pytest.fixture(scope="session")
 def rsa_kid(rsa_key):
     import base58
     from cryptography.hazmat.primitives import serialization
